@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Веб-мастерская · Основы веб-разработки</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f5f6fb;
+    --bg-soft:#eef0fa;
+    --card:#ffffff;
+    --ink:#161b33;
+    --ink-soft:#5c6180;
+    --ink-faint:#9498b3;
+    --line:#e3e5f2;
+
+    --indigo:#5b62f4;
+    --indigo-soft:#eceeff;
+    --indigo-deep:#3c3fb0;
+
+    --teal:#0ea89f;
+    --teal-soft:#e3f8f6;
+    --teal-deep:#0a7b75;
+
+    --coral:#ff6a4d;
+    --coral-soft:#ffe9e2;
+    --coral-deep:#c94b32;
+
+    --radius-lg:26px;
+    --radius-md:16px;
+    --radius-sm:10px;
+    --shadow-soft:0 20px 50px -25px rgba(22,27,51,0.25);
+    --shadow-card:0 12px 30px -18px rgba(22,27,51,0.18);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    font-size:16px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{
+    font-family:'Sora',sans-serif;
+    margin:0;
+    color:var(--ink);
+    letter-spacing:-0.01em;
+  }
+  p{margin:0;}
+  a{color:inherit;}
+  ::selection{background:var(--indigo);color:#fff;}
+  :focus-visible{outline:3px solid var(--indigo);outline-offset:3px;border-radius:4px;}
+
+  code, pre, .mono{font-family:'JetBrains Mono',monospace;}
+
+  /* ---------- progress bar ---------- */
+  .progress{
+    position:fixed;top:0;left:0;height:3px;
+    background:linear-gradient(90deg,var(--indigo),var(--teal),var(--coral));
+    width:0%;z-index:500;transition:width .12s linear;
+  }
+
+  /* ---------- layout ---------- */
+  .app{
+    display:grid;
+    grid-template-columns:280px 1fr;
+    min-height:100vh;
+  }
+
+  .sidenav{
+    position:sticky;top:0;height:100vh;
+    padding:34px 26px;
+    border-right:1px solid var(--line);
+    background:linear-gradient(180deg,#fbfbff, #f2f3fb);
+    display:flex;flex-direction:column;
+    gap:34px;
+    z-index:100;
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand-mark{width:42px;height:42px;flex:none;}
+  .brand-text h1{font-size:17px;font-weight:700;}
+  .brand-text span{font-size:12.5px;color:var(--ink-soft);}
+
+  .navlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+  .navlist a{
+    display:flex;align-items:center;gap:12px;
+    padding:12px 14px;border-radius:14px;
+    text-decoration:none;color:var(--ink-soft);
+    font-size:14.5px;font-weight:500;
+    transition:background .2s ease, color .2s ease, transform .2s ease;
+    position:relative;
+  }
+  .navlist a .idx{
+    font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-faint);
+    width:20px;
+  }
+  .navlist a:hover{background:var(--bg-soft);color:var(--ink);}
+  .navlist a.active{background:var(--card);color:var(--ink);box-shadow:var(--shadow-card);}
+  .navlist a.active .idx{color:var(--indigo);}
+  .navlist a.active::before{
+    content:"";position:absolute;left:-26px;top:50%;transform:translateY(-50%);
+    width:4px;height:22px;border-radius:4px;background:var(--indigo);
+  }
+
+  .side-foot{margin-top:auto;padding-top:20px;border-top:1px solid var(--line);}
+  .side-foot p{font-size:12.5px;color:var(--ink-faint);line-height:1.55;}
+  .side-foot strong{color:var(--ink-soft);}
+
+  .content{min-width:0;}
+
+  section{padding:0 64px;}
+  .hero{
+    padding:88px 64px 60px;
+    display:grid;grid-template-columns:1.05fr 0.95fr;gap:40px;align-items:center;
+    min-height:86vh;
+  }
+  .hero-eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--indigo-soft);color:var(--indigo-deep);
+    padding:7px 14px;border-radius:100px;font-size:13px;font-weight:600;
+    margin-bottom:22px;
+  }
+  .hero-eyebrow span.dot{width:6px;height:6px;border-radius:50%;background:var(--indigo);}
+  .hero h2{font-size:clamp(34px,4vw,54px);font-weight:800;line-height:1.06;}
+  .hero h2 em{font-style:normal;color:var(--indigo);}
+  .hero-lead{margin-top:22px;font-size:17.5px;color:var(--ink-soft);max-width:46ch;}
+  .hero-actions{margin-top:34px;display:flex;gap:14px;flex-wrap:wrap;}
+  .btn{
+    border:none;cursor:pointer;font-family:'Inter',sans-serif;font-weight:600;font-size:14.5px;
+    padding:14px 22px;border-radius:100px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn-primary{background:var(--ink);color:#fff;box-shadow:0 14px 30px -14px rgba(22,27,51,.55);}
+  .btn-ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);}
+
+  .hero-modules{display:flex;gap:10px;margin-top:40px;flex-wrap:wrap;}
+  .mini-card{
+    flex:1;min-width:150px;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:14px 16px;text-decoration:none;color:var(--ink);
+    transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+  }
+  .mini-card:hover{transform:translateY(-4px) rotateX(4deg);box-shadow:var(--shadow-card);}
+  .mini-card .num{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-faint);}
+  .mini-card .lbl{display:block;font-size:14px;font-weight:600;margin-top:4px;}
+
+  /* ---------- 3D hero stage ---------- */
+  .stage{perspective:1400px;display:flex;justify-content:center;align-items:center;height:100%;}
+  .device{
+    position:relative;width:400px;height:290px;
+    transform-style:preserve-3d;
+    transform:rotateX(16deg) rotateY(-20deg);
+    transition:transform .25s ease-out;
+    will-change:transform;
+  }
+  .screen{
+    position:absolute;inset:0;
+    background:linear-gradient(160deg,#151a34,#0c1024);
+    border-radius:18px;
+    transform:translateZ(30px);
+    box-shadow:0 40px 70px -30px rgba(20,25,55,.55), inset 0 0 0 1px rgba(255,255,255,.06);
+    padding:18px;
+    color:#dfe2f7;
+  }
+  .screen-bar{display:flex;gap:6px;align-items:center;margin-bottom:14px;}
+  .screen-bar i{width:9px;height:9px;border-radius:50%;background:#3b4066;}
+  .screen-bar i:nth-child(1){background:#ff6a4d;}
+  .screen-bar i:nth-child(2){background:#f5c451;}
+  .screen-bar i:nth-child(3){background:#4dd2b4;}
+  .screen-bar span{margin-left:8px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#7d82ab;}
+  .code-line{height:9px;border-radius:5px;background:#2b2f55;margin-bottom:8px;}
+  .code-line.k1{width:38%;background:#5b62f4;}
+  .code-line.k2{width:70%;}
+  .code-line.k3{width:52%;background:#0ea89f;}
+  .code-line.k4{width:82%;}
+  .code-line.k5{width:44%;background:#ff6a4d;}
+  .code-line.k6{width:64%;}
+  .code-line.indent{margin-left:22px;}
+
+  .chip{
+    position:absolute;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:9px 13px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12.5px;font-weight:600;
+    box-shadow:var(--shadow-card);
+    animation:float 5.5s ease-in-out infinite;
+  }
+  .chip.c1{top:-30px;left:-40px;color:var(--indigo-deep);transform:translateZ(90px);animation-delay:0s;}
+  .chip.c2{bottom:10px;left:-56px;color:var(--teal-deep);transform:translateZ(70px);animation-delay:.6s;}
+  .chip.c3{top:40px;right:-46px;color:var(--coral-deep);transform:translateZ(110px);animation-delay:1.1s;}
+  .chip.c4{bottom:-26px;right:-16px;color:var(--ink-soft);transform:translateZ(60px);animation-delay:1.7s;}
+  @keyframes float{
+    0%,100%{transform:translateZ(var(--z,80px)) translateY(0);}
+    50%{transform:translateZ(var(--z,80px)) translateY(-10px);}
+  }
+  .chip.c1{--z:90px;} .chip.c2{--z:70px;} .chip.c3{--z:110px;} .chip.c4{--z:60px;}
+
+  @media (prefers-reduced-motion:reduce){
+    .chip{animation:none;}
+    .device{transition:none;}
+  }
+
+  /* ---------- module sections ---------- */
+  .module{padding:110px 64px;border-top:1px solid var(--line);}
+  .module-head{display:flex;align-items:flex-start;gap:22px;margin-bottom:56px;}
+  .module-badge{
+    width:56px;height:56px;border-radius:16px;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'JetBrains Mono',monospace;font-weight:700;font-size:18px;
+    transform:rotateY(0deg);
+  }
+  .module-eyebrow{font-size:13px;font-weight:600;letter-spacing:.02em;}
+  .module-head h3{font-size:clamp(26px,3vw,38px);margin-top:6px;font-weight:800;}
+  .module-sub{margin-top:10px;color:var(--ink-soft);font-size:16px;max-width:64ch;}
+
+  .m-indigo .module-badge{background:var(--indigo-soft);color:var(--indigo-deep);}
+  .m-indigo .module-eyebrow{color:var(--indigo-deep);}
+  .m-teal .module-badge{background:var(--teal-soft);color:var(--teal-deep);}
+  .m-teal .module-eyebrow{color:var(--teal-deep);}
+  .m-coral .module-badge{background:var(--coral-soft);color:var(--coral-deep);}
+  .m-coral .module-eyebrow{color:var(--coral-deep);}
+
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start;}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);
+    padding:26px 28px;box-shadow:var(--shadow-card);
+  }
+  .card h4{font-size:16px;margin-bottom:12px;}
+  .card p{color:var(--ink-soft);font-size:14.8px;}
+  .stack{display:flex;flex-direction:column;gap:18px;}
+
+  pre.code-block{
+    background:#12162c;color:#dfe2f7;border-radius:var(--radius-md);
+    padding:22px 24px;overflow-x:auto;font-size:13.6px;line-height:1.75;
+    box-shadow:var(--shadow-card);
+  }
+  pre.code-block .tag{color:#8f9bff;}
+  pre.code-block .attr{color:#4dd2b4;}
+  pre.code-block .str{color:#ffb08a;}
+  pre.code-block .cmt{color:#6b7099;}
+
+  table.tag-table{width:100%;border-collapse:collapse;font-size:14.3px;}
+  table.tag-table th,table.tag-table td{
+    text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);
+  }
+  table.tag-table th{color:var(--ink-faint);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;}
+  table.tag-table td.tagname{font-family:'JetBrains Mono',monospace;color:var(--indigo-deep);font-weight:600;}
+  table.tag-table tr:last-child td{border-bottom:none;}
+
+  /* nesting / DOM illustration */
+  .dom-wrap{perspective:1100px;padding:20px 10px 10px;}
+  .dom-fan{position:relative;transform-style:preserve-3d;transform:rotateX(8deg) rotateY(-10deg);height:280px;}
+  .dom-layer{
+    position:absolute;left:0;right:0;
+    border:1.5px dashed var(--line);
+    border-radius:14px;background:rgba(255,255,255,.72);
+    display:flex;align-items:flex-start;padding:12px 16px;
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:600;
+    box-shadow:0 14px 26px -20px rgba(22,27,51,.3);
+  }
+  .dom-layer span.close{
+    position:absolute;bottom:8px;font-weight:600;
+  }
+  .dom-l1{top:0;height:250px;border-color:var(--indigo);color:var(--indigo-deep);background:var(--indigo-soft);transform:translateZ(0);}
+  .dom-l1 span.close{color:var(--indigo-deep);}
+  .dom-l2{top:38px;height:190px;left:20px;right:20px;border-color:var(--teal);color:var(--teal-deep);background:#fff;transform:translateZ(24px);}
+  .dom-l2 span.close{color:var(--teal-deep);}
+  .dom-l3{top:76px;height:120px;left:40px;right:40px;border-color:var(--coral);color:var(--coral-deep);background:var(--coral-soft);transform:translateZ(48px);}
+  .dom-l3 span.close{color:var(--coral-deep);}
+  .dom-l4{top:114px;height:44px;left:60px;right:60px;border-color:var(--ink-faint);color:var(--ink-soft);background:#fff;transform:translateZ(72px);align-items:center;}
+
+  .callout{
+    display:flex;gap:14px;background:var(--bg-soft);border-radius:var(--radius-md);
+    padding:20px 22px;border:1px solid var(--line);
+  }
+  .callout .ic{flex:none;width:34px;height:34px;}
+  .callout p{font-size:14.5px;color:var(--ink-soft);}
+  .callout strong{color:var(--ink);}
+
+  /* Expression Web mock */
+  .app-mock-wrap{perspective:1300px;}
+  .app-mock{
+    background:var(--card);border-radius:18px;border:1px solid var(--line);
+    box-shadow:var(--shadow-soft);overflow:hidden;
+    transform:rotateX(6deg) rotateY(-7deg);
+    transition:transform .35s ease;
+  }
+  .app-mock:hover{transform:rotateX(2deg) rotateY(-2deg);}
+  .mock-titlebar{background:linear-gradient(90deg,#0d8f88,#0ea89f);padding:10px 16px;display:flex;align-items:center;gap:8px;}
+  .mock-titlebar i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.55);}
+  .mock-titlebar span{margin-left:10px;color:#e6fbf9;font-size:12px;font-weight:600;font-family:'JetBrains Mono',monospace;}
+  .mock-ribbon{display:flex;gap:8px;padding:10px 14px;background:#f3fbfa;border-bottom:1px solid var(--line);flex-wrap:wrap;}
+  .mock-ribbon span{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:11.5px;color:var(--ink-soft);font-weight:600;}
+  .mock-body{display:grid;grid-template-columns:110px 1fr 130px;min-height:230px;}
+  .mock-panel{background:#fafbff;border-right:1px solid var(--line);padding:12px 10px;}
+  .mock-panel .p-line{height:8px;border-radius:4px;background:#e7e9f6;margin-bottom:8px;}
+  .mock-panel .p-line.short{width:60%;}
+  .mock-main{padding:14px 16px;position:relative;}
+  .mock-tabs{display:flex;gap:6px;margin-bottom:12px;}
+  .mock-tabs span{font-size:11px;font-weight:700;padding:5px 10px;border-radius:7px;color:var(--ink-faint);}
+  .mock-tabs span.on{background:var(--teal-soft);color:var(--teal-deep);}
+  .mock-canvas{border:1.5px dashed var(--line);border-radius:10px;height:150px;padding:14px;background:#fff;}
+  .mock-canvas .h{width:70%;height:14px;border-radius:5px;background:var(--ink);opacity:.85;margin-bottom:10px;}
+  .mock-canvas .l{height:8px;border-radius:4px;background:#e7e9f6;margin-bottom:7px;}
+  .mock-canvas .l.w1{width:95%;} .mock-canvas .l.w2{width:80%;} .mock-canvas .l.w3{width:60%;}
+  .mock-status{grid-column:1/-1;border-top:1px solid var(--line);padding:8px 16px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-faint);background:#fafbff;}
+
+  .legend{display:flex;flex-direction:column;gap:10px;margin-top:18px;}
+  .legend div{display:flex;gap:10px;align-items:flex-start;font-size:13.6px;color:var(--ink-soft);}
+  .legend b{color:var(--ink);font-weight:600;}
+  .legend .sq{width:9px;height:9px;border-radius:3px;margin-top:6px;flex:none;}
+
+  /* GitHub steps */
+  .steps{display:flex;flex-direction:column;gap:0;}
+  .step{
+    display:grid;grid-template-columns:64px 1fr 260px;gap:28px;
+    padding:34px 0;border-bottom:1px solid var(--line);
+    align-items:start;
+  }
+  .step:last-child{border-bottom:none;}
+  .step-num{
+    font-family:'Sora',sans-serif;font-weight:800;font-size:26px;color:var(--coral);
+    display:flex;align-items:center;justify-content:center;
+    width:56px;height:56px;border-radius:16px;background:var(--coral-soft);
+  }
+  .step h4{font-size:18px;margin-bottom:8px;}
+  .step p{color:var(--ink-soft);font-size:14.8px;margin-bottom:14px;max-width:60ch;}
+  .step pre.code-block{margin:0;font-size:13px;}
+  .step-illus{display:flex;align-items:center;justify-content:center;}
+
+  .iso{perspective:600px;}
+  .iso-cube{
+    position:relative;width:96px;height:96px;transform-style:preserve-3d;
+    transform:rotateX(-24deg) rotateY(38deg);
+  }
+  .iso-face{position:absolute;width:96px;height:96px;display:flex;align-items:center;justify-content:center;}
+  .iso-top{transform:rotateX(90deg) translateZ(48px);}
+  .iso-front{transform:translateZ(48px);}
+  .iso-side{transform:rotateY(90deg) translateZ(48px);}
+
+  footer.site-footer{
+    padding:60px 64px 70px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;
+    color:var(--ink-faint);font-size:13.5px;
+  }
+
+  @media (max-width: 1080px){
+    .app{grid-template-columns:1fr;}
+    .sidenav{
+      position:sticky;top:0;height:auto;flex-direction:row;align-items:center;
+      padding:16px 20px;gap:0;justify-content:space-between;overflow-x:auto;
+    }
+    .navlist{flex-direction:row;}
+    .navlist a::before{display:none;}
+    .side-foot{display:none;}
+    .hero{grid-template-columns:1fr;padding:50px 26px;min-height:auto;}
+    .stage{order:-1;margin-bottom:20px;}
+    section,.module{padding:70px 26px;}
+    .grid-2{grid-template-columns:1fr;}
+    .step{grid-template-columns:56px 1fr;}
+    .step-illus{display:none;}
+    .mock-body{grid-template-columns:1fr;}
+    .mock-panel{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<div class="app">
+
+  <aside class="sidenav">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 48 48" fill="none">
+        <rect x="6" y="14" width="24" height="24" rx="6" fill="#5b62f4"/>
+        <rect x="18" y="8" width="24" height="24" rx="6" fill="#0ea89f" opacity="0.9"/>
+        <rect x="12" y="20" width="24" height="24" rx="6" fill="#ff6a4d" opacity="0.85"/>
+      </svg>
+      <div class="brand-text">
+        <h1>Веб-мастерская</h1>
+        <span>Курс основ веб-разработки</span>
+      </div>
+    </div>
+
+    <ul class="navlist" id="navlist">
+      <li><a href="#hero" class="nav-link active"><span class="idx">·</span>Начало</a></li>
+      <li><a href="#html" class="nav-link"><span class="idx">01</span>Основы HTML</a></li>
+      <li><a href="#expression" class="nav-link"><span class="idx">02</span>Expression Web</a></li>
+      <li><a href="#github" class="nav-link"><span class="idx">03</span>Публикация на GitHub</a></li>
+    </ul>
+
+    <div class="side-foot">
+      <p><strong>Специальность</strong><br>06130100 — Программное обеспечение (по видам)</p>
+      <p style="margin-top:10px;"><strong>Преподаватель</strong><br>С.В. Парфенов</p>
+    </div>
+  </aside>
+
+  <main class="content">
+
+    <!-- ================= HERO ================= -->
+    <section id="hero" class="hero">
+      <div>
+        <div class="hero-eyebrow"><span class="dot"></span>Практический мини-курс · 3 модуля</div>
+        <h2>От пустой страницы<br>до <em>своего сайта</em><br>в интернете</h2>
+        <p class="hero-lead">Три шага, которые нужны, чтобы собрать веб-страницу руками, довести её до готового вида в редакторе и показать миру: разметка HTML, визуальная разработка в Microsoft Expression Web и публикация через GitHub Pages.</p>
+        <div class="hero-actions">
+          <a href="#html" class="btn btn-primary">Начать с модуля 01 →</a>
+          <a href="#github" class="btn btn-ghost">Сразу к публикации</a>
+        </div>
+        <div class="hero-modules">
+          <a href="#html" class="mini-card"><span class="num">01</span><span class="lbl">Основы HTML</span></a>
+          <a href="#expression" class="mini-card"><span class="num">02</span><span class="lbl">Expression Web</span></a>
+          <a href="#github" class="mini-card"><span class="num">03</span><span class="lbl">Публикация на GitHub</span></a>
+        </div>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="device" id="device">
+          <div class="screen">
+            <div class="screen-bar"><i></i><i></i><i></i><span>index.html</span></div>
+            <div class="code-line k1"></div>
+            <div class="code-line k2 indent"></div>
+            <div class="code-line k4 indent"></div>
+            <div class="code-line k3 indent"></div>
+            <div class="code-line k6 indent"></div>
+            <div class="code-line k5"></div>
+            <div class="code-line k2"></div>
+          </div>
+          <div class="chip c1">&lt;html&gt;</div>
+          <div class="chip c2">git push</div>
+          <div class="chip c3">style.css</div>
+          <div class="chip c4">Pages ✓</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MODULE 01 — HTML ================= -->
+    <section id="html" class="module m-indigo">
+      <div class="module-head">
+        <div class="module-badge">01</div>
+        <div>
+          <div class="module-eyebrow">Модуль 01</div>
+          <h3>Основы HTML</h3>
+          <p class="module-sub">HTML (HyperText Markup Language) — язык разметки, который описывает структуру страницы: где заголовок, где текст, где картинка. Браузер читает эту разметку и превращает её в то, что видит пользователь.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="stack">
+          <div class="card">
+            <h4>Минимальный скелет документа</h4>
+            <p>Любая HTML-страница начинается с одинаковой заготовки — её стоит запомнить наизусть.</p>
+          </div>
+          <pre class="code-block"><span class="cmt">&lt;!-- index.html --&gt;</span>
+<span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html</span> <span class="attr">lang</span>=<span class="str">"ru"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;head&gt;</span>
+    <span class="tag">&lt;meta</span> <span class="attr">charset</span>=<span class="str">"UTF-8"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;title&gt;</span>Моя первая страница<span class="tag">&lt;/title&gt;</span>
+  <span class="tag">&lt;/head&gt;</span>
+  <span class="tag">&lt;body&gt;</span>
+    <span class="tag">&lt;h1&gt;</span>Привет, мир!<span class="tag">&lt;/h1&gt;</span>
+    <span class="tag">&lt;p&gt;</span>Это моя первая веб-страница.<span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span></pre>
+
+          <div class="callout">
+            <svg class="ic" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="16" fill="#eceeff"/><path d="M17 10v8" stroke="#5b62f4" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="23" r="1.6" fill="#5b62f4"/></svg>
+            <p><strong>Атрибуты</strong> уточняют элемент: <code>&lt;a href="about.html"&gt;</code> задаёт ссылку, <code>&lt;img src="foto.jpg" alt="Описание"&gt;</code> — картинку и текст на случай, если она не загрузится.</p>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <h4>Теги вкладываются друг в друга</h4>
+            <p>Структура страницы — это вложенные контейнеры, как коробки одна в другой. Открывающий тег без закрывающего — частая ошибка.</p>
+            <div class="dom-wrap">
+              <div class="dom-fan">
+                <div class="dom-layer dom-l1">&lt;html&gt;<span class="close">&lt;/html&gt;</span></div>
+                <div class="dom-layer dom-l2">&lt;body&gt;<span class="close">&lt;/body&gt;</span></div>
+                <div class="dom-layer dom-l3">&lt;section&gt;<span class="close">&lt;/section&gt;</span></div>
+                <div class="dom-layer dom-l4">&lt;h1&gt;Привет, мир!&lt;/h1&gt;</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h4>Теги, которые нужны чаще всего</h4>
+            <table class="tag-table">
+              <tr><th>Тег</th><th>Назначение</th></tr>
+              <tr><td class="tagname">h1–h6</td><td>Заголовки, от главного к мелкому</td></tr>
+              <tr><td class="tagname">p</td><td>Абзац текста</td></tr>
+              <tr><td class="tagname">a</td><td>Гиперссылка на другую страницу</td></tr>
+              <tr><td class="tagname">img</td><td>Изображение</td></tr>
+              <tr><td class="tagname">ul / li</td><td>Маркированный список и его пункты</td></tr>
+              <tr><td class="tagname">div / span</td><td>Универсальные блочный и строчный контейнеры</td></tr>
+              <tr><td class="tagname">header / main / footer</td><td>Смысловые (семантические) блоки страницы</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MODULE 02 — Expression Web ================= -->
+    <section id="expression" class="module m-teal">
+      <div class="module-head">
+        <div class="module-badge">02</div>
+        <div>
+          <div class="module-eyebrow">Модуль 02</div>
+          <h3>Работа в Microsoft Expression Web</h3>
+          <p class="module-sub">Expression Web — визуальный редактор сайтов от Microsoft: страница собирается перетаскиванием элементов, а HTML-код при этом пишется автоматически и виден рядом, в режиме «Split».</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="app-mock-wrap">
+          <div class="app-mock">
+            <div class="mock-titlebar"><i></i><i></i><i></i><span>Microsoft Expression Web — сайт-визитка</span></div>
+            <div class="mock-ribbon">
+              <span>Файл</span><span>Главная</span><span>Вставка</span><span>Стили</span><span>Таблица</span><span>Сайт</span>
+            </div>
+            <div class="mock-body">
+              <div class="mock-panel">
+                <div class="p-line" style="width:80%"></div>
+                <div class="p-line short"></div>
+                <div class="p-line" style="width:70%"></div>
+                <div class="p-line short"></div>
+                <div class="p-line" style="width:55%"></div>
+              </div>
+              <div class="mock-main">
+                <div class="mock-tabs"><span>Дизайн</span><span class="on">Разделить</span><span>Код</span></div>
+                <div class="mock-canvas">
+                  <div class="h"></div>
+                  <div class="l w1"></div>
+                  <div class="l w2"></div>
+                  <div class="l w3"></div>
+                </div>
+              </div>
+              <div class="mock-panel">
+                <div class="p-line short"></div>
+                <div class="p-line" style="width:90%"></div>
+                <div class="p-line" style="width:65%"></div>
+              </div>
+              <div class="mock-status">&lt;body&gt; &lt;section&gt; &lt;h1&gt; · Строка 12, столбец 4</div>
+            </div>
+          </div>
+
+          <div class="legend">
+            <div><span class="sq" style="background:#0ea89f"></span><span><b>Панель папок</b> — слева: файлы и структура сайта.</span></div>
+            <div><span class="sq" style="background:#5b62f4"></span><span><b>Режим «Разделить»</b> — сверху видно результат, снизу — код HTML, который меняется сам.</span></div>
+            <div><span class="sq" style="background:#ff6a4d"></span><span><b>Панель стилей</b> — справа: свойства CSS для выделенного элемента.</span></div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <h4>Типичный порядок работы над страницей</h4>
+            <table class="tag-table">
+              <tr><th>Шаг</th><th>Что делаем</th></tr>
+              <tr><td class="tagname">1</td><td>Файл → Создать сайт, выбрать папку проекта</td></tr>
+              <tr><td class="tagname">2</td><td>Добавить страницу и переключиться в режим «Разделить»</td></tr>
+              <tr><td class="tagname">3</td><td>Вставлять заголовки, текст, изображения через ленту «Вставка»</td></tr>
+              <tr><td class="tagname">4</td><td>Открыть «Управление стилями» и оформить внешний вид через CSS</td></tr>
+              <tr><td class="tagname">5</td><td>Нажать F12 — предпросмотр страницы в браузере</td></tr>
+              <tr><td class="tagname">6</td><td>Сохранить сайт: Файл → Сохранить все</td></tr>
+            </table>
+          </div>
+
+          <div class="callout">
+            <svg class="ic" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="16" fill="#e3f8f6"/><path d="M11 17l4 4 8-9" stroke="#0a7b75" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+            <p><strong>Почему это полезно:</strong> визуальная сборка ускоряет вёрстку, а постоянно открытый код в режиме «Разделить» помогает понять, каким тегам и атрибутам соответствуют элементы на экране — это связывает практику с модулем 01.</p>
+          </div>
+
+          <div class="callout">
+            <svg class="ic" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="16" fill="#fff3ee"/><path d="M17 12v6" stroke="#c94b32" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="21.5" r="1.6" fill="#c94b32"/></svg>
+            <p><strong>Совет:</strong> после автоматической сборки открывайте вкладку «Код» и проверяйте, что теги закрыты правильно и вложены аккуратно — редактор иногда добавляет лишнюю разметку.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MODULE 03 — GitHub ================= -->
+    <section id="github" class="module m-coral">
+      <div class="module-head">
+        <div class="module-badge">03</div>
+        <div>
+          <div class="module-eyebrow">Модуль 03</div>
+          <h3>Публикация сайта на GitHub</h3>
+          <p class="module-sub">GitHub хранит код проекта и умеет отдавать HTML-файлы как настоящий сайт — бесплатно, по ссылке вида <code>username.github.io</code>. Ниже — последовательность из шести шагов от чистого репозитория до открытой в браузере страницы.</p>
+        </div>
+      </div>
+
+      <div class="steps">
+
+        <div class="step">
+          <div class="step-num">1</div>
+          <div>
+            <h4>Создайте аккаунт и репозиторий</h4>
+            <p>На github.com зарегистрируйтесь, затем нажмите <b>New repository</b>. Укажите имя, например <code>my-site</code>, отметьте «Public» и создайте репозиторий — это папка проекта в облаке.</p>
+          </div>
+          <div class="step-illus"><div class="iso">
+            <div class="iso-cube">
+              <div class="iso-face iso-top" style="background:#ffd9cc;"></div>
+              <div class="iso-face iso-front" style="background:#ff6a4d;">
+                <svg width="34" height="34" viewBox="0 0 34 34" fill="none"><path d="M8 12l9-6 9 6v10l-9 6-9-6V12z" stroke="#fff" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M17 6v22M8 12l9 6 9-6" stroke="#fff" stroke-width="1.6"/></svg>
+              </div>
+              <div class="iso-face iso-side" style="background:#e5503a;"></div>
+            </div>
+          </div></div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">2</div>
+          <div>
+            <h4>Установите Git и подготовьте папку</h4>
+            <p>Установите Git с git-scm.com, откройте терминал в папке с вашим сайтом (файлы, собранные в Expression Web) и инициализируйте репозиторий.</p>
+            <pre class="code-block"><span class="cmt"># в папке проекта</span>
+git init
+git branch -M main</pre>
+          </div>
+          <div class="step-illus"><div class="iso">
+            <div class="iso-cube">
+              <div class="iso-face iso-top" style="background:#dfe1f7;"></div>
+              <div class="iso-face iso-front" style="background:#5b62f4;">
+                <svg width="34" height="34" viewBox="0 0 34 34" fill="none"><rect x="6" y="8" width="22" height="18" rx="2.5" stroke="#fff" stroke-width="2" fill="none"/><path d="M10 14h4M10 18h9" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </div>
+              <div class="iso-face iso-side" style="background:#3f45c8;"></div>
+            </div>
+          </div></div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">3</div>
+          <div>
+            <h4>Добавьте файлы и сделайте коммит</h4>
+            <p>Коммит — это снимок состояния проекта с сообщением о том, что изменилось. Первый коммит обычно включает все файлы сайта целиком.</p>
+            <pre class="code-block">git add .
+git commit -m <span class="str">"Первая версия сайта"</span></pre>
+          </div>
+          <div class="step-illus"><div class="iso">
+            <div class="iso-cube">
+              <div class="iso-face iso-top" style="background:#d6f3f0;"></div>
+              <div class="iso-face iso-front" style="background:#0ea89f;">
+                <svg width="34" height="34" viewBox="0 0 34 34" fill="none"><path d="M9 17l6 6 11-13" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+              </div>
+              <div class="iso-face iso-side" style="background:#0a7b75;"></div>
+            </div>
+          </div></div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">4</div>
+          <div>
+            <h4>Свяжите репозиторий и отправьте код</h4>
+            <p>Скопируйте адрес репозитория со страницы GitHub (кнопка <b>Code</b>) и отправьте локальные файлы на сервер командой push.</p>
+            <pre class="code-block">git remote add origin https://github.com/<span class="attr">username</span>/my-site.git
+git push -u origin main</pre>
+          </div>
+          <div class="step-illus"><div class="iso">
+            <div class="iso-cube">
+              <div class="iso-face iso-top" style="background:#ffd9cc;"></div>
+              <div class="iso-face iso-front" style="background:#ff6a4d;">
+                <svg width="34" height="34" viewBox="0 0 34 34" fill="none"><path d="M17 25V10M17 10l-6 6M17 10l6 6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M9 27h16" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+              </div>
+              <div class="iso-face iso-side" style="background:#e5503a;"></div>
+            </div>
+          </div></div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">5</div>
+          <div>
+            <h4>Включите GitHub Pages</h4>
+            <p>В репозитории откройте <b>Settings → Pages</b>. В поле «Source» выберите ветку <code>main</code> и папку <code>/root</code>, затем нажмите «Save».</p>
+          </div>
+          <div class="step-illus"><div class="iso">
+            <div class="iso-cube">
+              <div class="iso-face iso-top" style="background:#dfe1f7;"></div>
+              <div class="iso-face iso-front" style="background:#5b62f4;">
+                <svg width="34" height="34" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="4.4" stroke="#fff" stroke-width="2" fill="none"/><path d="M17 6v4M17 24v4M6 17h4M24 17h4M9.5 9.5l3 3M21.5 21.5l3 3M24.5 9.5l-3 3M9.5 24.5l3-3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </div>
+              <div class="iso-face iso-side" style="background:#3f45c8;"></div>
+            </div>
+          </div></div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">6</div>
+          <div>
+            <h4>Откройте готовый сайт</h4>
+            <p>Через минуту-две страница станет доступна по адресу вида <code>https://username.github.io/my-site/</code>. Ссылка появится там же, в разделе Pages.</p>
+          </div>
+          <div class="step-illus"><div class="iso">
+            <div class="iso-cube">
+              <div class="iso-face iso-top" style="background:#d6f3f0;"></div>
+              <div class="iso-face iso-front" style="background:#0ea89f;">
+                <svg width="34" height="34" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="9" stroke="#fff" stroke-width="2" fill="none"/><path d="M8 17h18M17 8c2.4 2.4 3.6 5.8 3.6 9s-1.2 6.6-3.6 9c-2.4-2.4-3.6-5.8-3.6-9s1.2-6.6 3.6-9z" stroke="#fff" stroke-width="1.6" fill="none"/></svg>
+              </div>
+              <div class="iso-face iso-side" style="background:#0a7b75;"></div>
+            </div>
+          </div></div>
+        </div>
+
+      </div>
+
+      <div class="callout" style="margin-top:36px;">
+        <svg class="ic" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="16" fill="#ffe9e2"/><path d="M17 12v6" stroke="#c94b32" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="21.5" r="1.6" fill="#c94b32"/></svg>
+        <p><strong>Если страница не открывается сразу:</strong> проверьте, что главный файл называется ровно <code>index.html</code> и лежит в корне репозитория, а не во вложенной папке — GitHub Pages ищет именно его.</p>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>Компьютерная геометрия и графика · ПМ 04.1 · Специальность 06130100</span>
+      <span>Материал подготовил С.В. Парфенов</span>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+  // active nav + scroll progress
+  const links = document.querySelectorAll('.nav-link');
+  const sections = ['hero','html','expression','github'].map(id => document.getElementById(id));
+  const progressBar = document.getElementById('progress');
+
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        links.forEach(l=>l.classList.remove('active'));
+        const match = document.querySelector('.nav-link[href="#'+entry.target.id+'"]');
+        if(match) match.classList.add('active');
+      }
+    });
+  }, {rootMargin:'-40% 0px -50% 0px'});
+  sections.forEach(s=> s && io.observe(s));
+
+  window.addEventListener('scroll', ()=>{
+    const h = document.documentElement;
+    const scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+    progressBar.style.width = scrolled + '%';
+  });
+
+  // subtle 3D parallax on hero device
+  const stage = document.getElementById('stage');
+  const device = document.getElementById('device');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if(stage && device && !reduceMotion){
+    stage.addEventListener('mousemove', (e)=>{
+      const r = stage.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      device.style.transform = `rotateX(${16 - py*14}deg) rotateY(${-20 + px*22}deg)`;
+    });
+    stage.addEventListener('mouseleave', ()=>{
+      device.style.transform = 'rotateX(16deg) rotateY(-20deg)';
+    });
+  }
+</script>
+
+</body>
+</html>
