@@ -1,774 +1,1182 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Веб-мастерская · Основы веб-разработки</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Практикум Web-программирования</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#f5f6fb;
-    --bg-soft:#eef0fa;
-    --card:#ffffff;
-    --ink:#161b33;
-    --ink-soft:#5c6180;
-    --ink-faint:#9498b3;
-    --line:#e3e5f2;
-
-    --indigo:#5b62f4;
-    --indigo-soft:#eceeff;
-    --indigo-deep:#3c3fb0;
-
-    --teal:#0ea89f;
-    --teal-soft:#e3f8f6;
-    --teal-deep:#0a7b75;
-
-    --coral:#ff6a4d;
-    --coral-soft:#ffe9e2;
-    --coral-deep:#c94b32;
-
-    --radius-lg:26px;
-    --radius-md:16px;
-    --radius-sm:10px;
-    --shadow-soft:0 20px 50px -25px rgba(22,27,51,0.25);
-    --shadow-card:0 12px 30px -18px rgba(22,27,51,0.18);
-  }
-
-  *{box-sizing:border-box;}
-  html{scroll-behavior:smooth;}
-  body{
-    margin:0;
-    background:var(--bg);
-    color:var(--ink);
-    font-family:'Inter',sans-serif;
-    font-size:16px;
-    line-height:1.6;
-    -webkit-font-smoothing:antialiased;
-  }
-  h1,h2,h3,h4{
-    font-family:'Sora',sans-serif;
-    margin:0;
-    color:var(--ink);
-    letter-spacing:-0.01em;
-  }
-  p{margin:0;}
-  a{color:inherit;}
-  ::selection{background:var(--indigo);color:#fff;}
-  :focus-visible{outline:3px solid var(--indigo);outline-offset:3px;border-radius:4px;}
-
-  code, pre, .mono{font-family:'JetBrains Mono',monospace;}
-
-  /* ---------- progress bar ---------- */
-  .progress{
-    position:fixed;top:0;left:0;height:3px;
-    background:linear-gradient(90deg,var(--indigo),var(--teal),var(--coral));
-    width:0%;z-index:500;transition:width .12s linear;
-  }
-
-  /* ---------- layout ---------- */
-  .app{
-    display:grid;
-    grid-template-columns:280px 1fr;
-    min-height:100vh;
-  }
-
-  .sidenav{
-    position:sticky;top:0;height:100vh;
-    padding:34px 26px;
-    border-right:1px solid var(--line);
-    background:linear-gradient(180deg,#fbfbff, #f2f3fb);
-    display:flex;flex-direction:column;
-    gap:34px;
-    z-index:100;
-  }
-  .brand{display:flex;align-items:center;gap:12px;}
-  .brand-mark{width:42px;height:42px;flex:none;}
-  .brand-text h1{font-size:17px;font-weight:700;}
-  .brand-text span{font-size:12.5px;color:var(--ink-soft);}
-
-  .navlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
-  .navlist a{
-    display:flex;align-items:center;gap:12px;
-    padding:12px 14px;border-radius:14px;
-    text-decoration:none;color:var(--ink-soft);
-    font-size:14.5px;font-weight:500;
-    transition:background .2s ease, color .2s ease, transform .2s ease;
-    position:relative;
-  }
-  .navlist a .idx{
-    font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-faint);
-    width:20px;
-  }
-  .navlist a:hover{background:var(--bg-soft);color:var(--ink);}
-  .navlist a.active{background:var(--card);color:var(--ink);box-shadow:var(--shadow-card);}
-  .navlist a.active .idx{color:var(--indigo);}
-  .navlist a.active::before{
-    content:"";position:absolute;left:-26px;top:50%;transform:translateY(-50%);
-    width:4px;height:22px;border-radius:4px;background:var(--indigo);
-  }
-
-  .side-foot{margin-top:auto;padding-top:20px;border-top:1px solid var(--line);}
-  .side-foot p{font-size:12.5px;color:var(--ink-faint);line-height:1.55;}
-  .side-foot strong{color:var(--ink-soft);}
-
-  .content{min-width:0;}
-
-  section{padding:0 64px;}
-  .hero{
-    padding:88px 64px 60px;
-    display:grid;grid-template-columns:1.05fr 0.95fr;gap:40px;align-items:center;
-    min-height:86vh;
-  }
-  .hero-eyebrow{
-    display:inline-flex;align-items:center;gap:8px;
-    background:var(--indigo-soft);color:var(--indigo-deep);
-    padding:7px 14px;border-radius:100px;font-size:13px;font-weight:600;
-    margin-bottom:22px;
-  }
-  .hero-eyebrow span.dot{width:6px;height:6px;border-radius:50%;background:var(--indigo);}
-  .hero h2{font-size:clamp(34px,4vw,54px);font-weight:800;line-height:1.06;}
-  .hero h2 em{font-style:normal;color:var(--indigo);}
-  .hero-lead{margin-top:22px;font-size:17.5px;color:var(--ink-soft);max-width:46ch;}
-  .hero-actions{margin-top:34px;display:flex;gap:14px;flex-wrap:wrap;}
-  .btn{
-    border:none;cursor:pointer;font-family:'Inter',sans-serif;font-weight:600;font-size:14.5px;
-    padding:14px 22px;border-radius:100px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;
-    transition:transform .18s ease, box-shadow .18s ease;
-  }
-  .btn:hover{transform:translateY(-2px);}
-  .btn-primary{background:var(--ink);color:#fff;box-shadow:0 14px 30px -14px rgba(22,27,51,.55);}
-  .btn-ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);}
-
-  .hero-modules{display:flex;gap:10px;margin-top:40px;flex-wrap:wrap;}
-  .mini-card{
-    flex:1;min-width:150px;
-    background:var(--card);border:1px solid var(--line);border-radius:16px;
-    padding:14px 16px;text-decoration:none;color:var(--ink);
-    transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
-  }
-  .mini-card:hover{transform:translateY(-4px) rotateX(4deg);box-shadow:var(--shadow-card);}
-  .mini-card .num{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-faint);}
-  .mini-card .lbl{display:block;font-size:14px;font-weight:600;margin-top:4px;}
-
-  /* ---------- 3D hero stage ---------- */
-  .stage{perspective:1400px;display:flex;justify-content:center;align-items:center;height:100%;}
-  .device{
-    position:relative;width:400px;height:290px;
-    transform-style:preserve-3d;
-    transform:rotateX(16deg) rotateY(-20deg);
-    transition:transform .25s ease-out;
-    will-change:transform;
-  }
-  .screen{
-    position:absolute;inset:0;
-    background:linear-gradient(160deg,#151a34,#0c1024);
-    border-radius:18px;
-    transform:translateZ(30px);
-    box-shadow:0 40px 70px -30px rgba(20,25,55,.55), inset 0 0 0 1px rgba(255,255,255,.06);
-    padding:18px;
-    color:#dfe2f7;
-  }
-  .screen-bar{display:flex;gap:6px;align-items:center;margin-bottom:14px;}
-  .screen-bar i{width:9px;height:9px;border-radius:50%;background:#3b4066;}
-  .screen-bar i:nth-child(1){background:#ff6a4d;}
-  .screen-bar i:nth-child(2){background:#f5c451;}
-  .screen-bar i:nth-child(3){background:#4dd2b4;}
-  .screen-bar span{margin-left:8px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#7d82ab;}
-  .code-line{height:9px;border-radius:5px;background:#2b2f55;margin-bottom:8px;}
-  .code-line.k1{width:38%;background:#5b62f4;}
-  .code-line.k2{width:70%;}
-  .code-line.k3{width:52%;background:#0ea89f;}
-  .code-line.k4{width:82%;}
-  .code-line.k5{width:44%;background:#ff6a4d;}
-  .code-line.k6{width:64%;}
-  .code-line.indent{margin-left:22px;}
-
-  .chip{
-    position:absolute;
-    background:var(--card);
-    border:1px solid var(--line);
-    border-radius:12px;
-    padding:9px 13px;
-    font-family:'JetBrains Mono',monospace;
-    font-size:12.5px;font-weight:600;
-    box-shadow:var(--shadow-card);
-    animation:float 5.5s ease-in-out infinite;
-  }
-  .chip.c1{top:-30px;left:-40px;color:var(--indigo-deep);transform:translateZ(90px);animation-delay:0s;}
-  .chip.c2{bottom:10px;left:-56px;color:var(--teal-deep);transform:translateZ(70px);animation-delay:.6s;}
-  .chip.c3{top:40px;right:-46px;color:var(--coral-deep);transform:translateZ(110px);animation-delay:1.1s;}
-  .chip.c4{bottom:-26px;right:-16px;color:var(--ink-soft);transform:translateZ(60px);animation-delay:1.7s;}
-  @keyframes float{
-    0%,100%{transform:translateZ(var(--z,80px)) translateY(0);}
-    50%{transform:translateZ(var(--z,80px)) translateY(-10px);}
-  }
-  .chip.c1{--z:90px;} .chip.c2{--z:70px;} .chip.c3{--z:110px;} .chip.c4{--z:60px;}
-
-  @media (prefers-reduced-motion:reduce){
-    .chip{animation:none;}
-    .device{transition:none;}
-  }
-
-  /* ---------- module sections ---------- */
-  .module{padding:110px 64px;border-top:1px solid var(--line);}
-  .module-head{display:flex;align-items:flex-start;gap:22px;margin-bottom:56px;}
-  .module-badge{
-    width:56px;height:56px;border-radius:16px;flex:none;
-    display:flex;align-items:center;justify-content:center;
-    font-family:'JetBrains Mono',monospace;font-weight:700;font-size:18px;
-    transform:rotateY(0deg);
-  }
-  .module-eyebrow{font-size:13px;font-weight:600;letter-spacing:.02em;}
-  .module-head h3{font-size:clamp(26px,3vw,38px);margin-top:6px;font-weight:800;}
-  .module-sub{margin-top:10px;color:var(--ink-soft);font-size:16px;max-width:64ch;}
-
-  .m-indigo .module-badge{background:var(--indigo-soft);color:var(--indigo-deep);}
-  .m-indigo .module-eyebrow{color:var(--indigo-deep);}
-  .m-teal .module-badge{background:var(--teal-soft);color:var(--teal-deep);}
-  .m-teal .module-eyebrow{color:var(--teal-deep);}
-  .m-coral .module-badge{background:var(--coral-soft);color:var(--coral-deep);}
-  .m-coral .module-eyebrow{color:var(--coral-deep);}
-
-  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start;}
-  .card{
-    background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);
-    padding:26px 28px;box-shadow:var(--shadow-card);
-  }
-  .card h4{font-size:16px;margin-bottom:12px;}
-  .card p{color:var(--ink-soft);font-size:14.8px;}
-  .stack{display:flex;flex-direction:column;gap:18px;}
-
-  pre.code-block{
-    background:#12162c;color:#dfe2f7;border-radius:var(--radius-md);
-    padding:22px 24px;overflow-x:auto;font-size:13.6px;line-height:1.75;
-    box-shadow:var(--shadow-card);
-  }
-  pre.code-block .tag{color:#8f9bff;}
-  pre.code-block .attr{color:#4dd2b4;}
-  pre.code-block .str{color:#ffb08a;}
-  pre.code-block .cmt{color:#6b7099;}
-
-  table.tag-table{width:100%;border-collapse:collapse;font-size:14.3px;}
-  table.tag-table th,table.tag-table td{
-    text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);
-  }
-  table.tag-table th{color:var(--ink-faint);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;}
-  table.tag-table td.tagname{font-family:'JetBrains Mono',monospace;color:var(--indigo-deep);font-weight:600;}
-  table.tag-table tr:last-child td{border-bottom:none;}
-
-  /* nesting / DOM illustration */
-  .dom-wrap{perspective:1100px;padding:20px 10px 10px;}
-  .dom-fan{position:relative;transform-style:preserve-3d;transform:rotateX(8deg) rotateY(-10deg);height:280px;}
-  .dom-layer{
-    position:absolute;left:0;right:0;
-    border:1.5px dashed var(--line);
-    border-radius:14px;background:rgba(255,255,255,.72);
-    display:flex;align-items:flex-start;padding:12px 16px;
-    font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:600;
-    box-shadow:0 14px 26px -20px rgba(22,27,51,.3);
-  }
-  .dom-layer span.close{
-    position:absolute;bottom:8px;font-weight:600;
-  }
-  .dom-l1{top:0;height:250px;border-color:var(--indigo);color:var(--indigo-deep);background:var(--indigo-soft);transform:translateZ(0);}
-  .dom-l1 span.close{color:var(--indigo-deep);}
-  .dom-l2{top:38px;height:190px;left:20px;right:20px;border-color:var(--teal);color:var(--teal-deep);background:#fff;transform:translateZ(24px);}
-  .dom-l2 span.close{color:var(--teal-deep);}
-  .dom-l3{top:76px;height:120px;left:40px;right:40px;border-color:var(--coral);color:var(--coral-deep);background:var(--coral-soft);transform:translateZ(48px);}
-  .dom-l3 span.close{color:var(--coral-deep);}
-  .dom-l4{top:114px;height:44px;left:60px;right:60px;border-color:var(--ink-faint);color:var(--ink-soft);background:#fff;transform:translateZ(72px);align-items:center;}
-
-  .callout{
-    display:flex;gap:14px;background:var(--bg-soft);border-radius:var(--radius-md);
-    padding:20px 22px;border:1px solid var(--line);
-  }
-  .callout .ic{flex:none;width:34px;height:34px;}
-  .callout p{font-size:14.5px;color:var(--ink-soft);}
-  .callout strong{color:var(--ink);}
-
-  /* Expression Web mock */
-  .app-mock-wrap{perspective:1300px;}
-  .app-mock{
-    background:var(--card);border-radius:18px;border:1px solid var(--line);
-    box-shadow:var(--shadow-soft);overflow:hidden;
-    transform:rotateX(6deg) rotateY(-7deg);
-    transition:transform .35s ease;
-  }
-  .app-mock:hover{transform:rotateX(2deg) rotateY(-2deg);}
-  .mock-titlebar{background:linear-gradient(90deg,#0d8f88,#0ea89f);padding:10px 16px;display:flex;align-items:center;gap:8px;}
-  .mock-titlebar i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.55);}
-  .mock-titlebar span{margin-left:10px;color:#e6fbf9;font-size:12px;font-weight:600;font-family:'JetBrains Mono',monospace;}
-  .mock-ribbon{display:flex;gap:8px;padding:10px 14px;background:#f3fbfa;border-bottom:1px solid var(--line);flex-wrap:wrap;}
-  .mock-ribbon span{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:11.5px;color:var(--ink-soft);font-weight:600;}
-  .mock-body{display:grid;grid-template-columns:110px 1fr 130px;min-height:230px;}
-  .mock-panel{background:#fafbff;border-right:1px solid var(--line);padding:12px 10px;}
-  .mock-panel .p-line{height:8px;border-radius:4px;background:#e7e9f6;margin-bottom:8px;}
-  .mock-panel .p-line.short{width:60%;}
-  .mock-main{padding:14px 16px;position:relative;}
-  .mock-tabs{display:flex;gap:6px;margin-bottom:12px;}
-  .mock-tabs span{font-size:11px;font-weight:700;padding:5px 10px;border-radius:7px;color:var(--ink-faint);}
-  .mock-tabs span.on{background:var(--teal-soft);color:var(--teal-deep);}
-  .mock-canvas{border:1.5px dashed var(--line);border-radius:10px;height:150px;padding:14px;background:#fff;}
-  .mock-canvas .h{width:70%;height:14px;border-radius:5px;background:var(--ink);opacity:.85;margin-bottom:10px;}
-  .mock-canvas .l{height:8px;border-radius:4px;background:#e7e9f6;margin-bottom:7px;}
-  .mock-canvas .l.w1{width:95%;} .mock-canvas .l.w2{width:80%;} .mock-canvas .l.w3{width:60%;}
-  .mock-status{grid-column:1/-1;border-top:1px solid var(--line);padding:8px 16px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-faint);background:#fafbff;}
-
-  .legend{display:flex;flex-direction:column;gap:10px;margin-top:18px;}
-  .legend div{display:flex;gap:10px;align-items:flex-start;font-size:13.6px;color:var(--ink-soft);}
-  .legend b{color:var(--ink);font-weight:600;}
-  .legend .sq{width:9px;height:9px;border-radius:3px;margin-top:6px;flex:none;}
-
-  /* GitHub steps */
-  .steps{display:flex;flex-direction:column;gap:0;}
-  .step{
-    display:grid;grid-template-columns:64px 1fr 260px;gap:28px;
-    padding:34px 0;border-bottom:1px solid var(--line);
-    align-items:start;
-  }
-  .step:last-child{border-bottom:none;}
-  .step-num{
-    font-family:'Sora',sans-serif;font-weight:800;font-size:26px;color:var(--coral);
-    display:flex;align-items:center;justify-content:center;
-    width:56px;height:56px;border-radius:16px;background:var(--coral-soft);
-  }
-  .step h4{font-size:18px;margin-bottom:8px;}
-  .step p{color:var(--ink-soft);font-size:14.8px;margin-bottom:14px;max-width:60ch;}
-  .step pre.code-block{margin:0;font-size:13px;}
-  .step-illus{display:flex;align-items:center;justify-content:center;}
-
-  .iso{perspective:600px;}
-  .iso-cube{
-    position:relative;width:96px;height:96px;transform-style:preserve-3d;
-    transform:rotateX(-24deg) rotateY(38deg);
-  }
-  .iso-face{position:absolute;width:96px;height:96px;display:flex;align-items:center;justify-content:center;}
-  .iso-top{transform:rotateX(90deg) translateZ(48px);}
-  .iso-front{transform:translateZ(48px);}
-  .iso-side{transform:rotateY(90deg) translateZ(48px);}
-
-  footer.site-footer{
-    padding:60px 64px 70px;border-top:1px solid var(--line);
-    display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;
-    color:var(--ink-faint);font-size:13.5px;
-  }
-
-  @media (max-width: 1080px){
-    .app{grid-template-columns:1fr;}
-    .sidenav{
-      position:sticky;top:0;height:auto;flex-direction:row;align-items:center;
-      padding:16px 20px;gap:0;justify-content:space-between;overflow-x:auto;
-    }
-    .navlist{flex-direction:row;}
-    .navlist a::before{display:none;}
-    .side-foot{display:none;}
-    .hero{grid-template-columns:1fr;padding:50px 26px;min-height:auto;}
-    .stage{order:-1;margin-bottom:20px;}
-    section,.module{padding:70px 26px;}
-    .grid-2{grid-template-columns:1fr;}
-    .step{grid-template-columns:56px 1fr;}
-    .step-illus{display:none;}
-    .mock-body{grid-template-columns:1fr;}
-    .mock-panel{display:none;}
-  }
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1216);--ink:light-dark(#1f2328,#e6edf3);--muted:light-dark(#59636e,#9198a1);
+--line:light-dark(#d8dee4,#2d333b);--soft:light-dark(#f6f8fa,#161b22);--side:light-dark(#f6f8fa,#12161c);
+--acc:light-dark(#0b65d8,#4c9bff);--accsoft:light-dark(#eaf2fe,#14233a);--accink:light-dark(#0a4fa8,#8dbdff);
+--ok:light-dark(#1a7f37,#4cc46a);--oksoft:light-dark(#e8f5ec,#11281a);--warn:light-dark(#9a6700,#d8a52b);
+--ed:light-dark(#fbfcfd,#13171d);--k:light-dark(#0b2a8f,#86b0ff);--s:light-dark(#0a6ab8,#f0ae6b);--cm:light-dark(#2f7d32,#7fc47f);--nm:light-dark(#a1361b,#ff9c86);--dv:light-dark(#7a3fb0,#c9a0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acc)}
+h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.15;margin:0}
+code,pre{font-family:"JetBrains Mono",Consolas,monospace}
+code{font-size:.88em;background:var(--soft);border:1px solid var(--line);padding:.05em .35em;border-radius:5px;overflow-wrap:anywhere}
+.app{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}
+.veil,.top{display:none}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--side);border-right:1px solid var(--line);padding:18px 12px 24px;display:flex;flex-direction:column;gap:12px}
+.brand{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);padding:4px 6px}
+.logo{width:40px;height:40px;flex:none;border-radius:10px;background:var(--acc);display:grid;place-items:center;color:#fff;font:800 18px Inter,sans-serif}
+.brand b{display:block;font:800 16px/1.2 Inter,sans-serif}
+.brand small{color:var(--muted);font-size:13px}
+.search{position:relative;display:block}
+.search input{width:100%;font:16px Inter,sans-serif;padding:9px 12px 9px 36px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.search input:focus{outline:2px solid var(--acc);outline-offset:1px}
+.search svg{position:absolute;left:11px;top:50%;translate:0 -50%;width:16px;height:16px;stroke:var(--muted)}
+.nav{display:flex;flex-direction:column;gap:1px}
+.grp{margin:14px 8px 4px;font-size:13px;line-height:1.35;color:var(--muted)}
+.grp b{display:block;color:var(--ink);font-size:14px}
+.nav a{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:13.6px;line-height:1.3;transition:background .15s}
+.nav a:hover{background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.nav a.on{background:var(--accsoft);color:var(--accink);font-weight:600}
+.nav .n{font:600 12px Inter,sans-serif;color:var(--muted);white-space:nowrap}
+.nav a.on .n{color:var(--accink)}
+.nav .c{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;border:1px solid var(--line);border-radius:20px;padding:0 7px}
+.nav .c.full{color:var(--ok);border-color:var(--ok)}
+.sidefoot{margin-top:auto;font-size:13px;color:var(--muted);padding:12px 8px 0;border-top:1px solid var(--line)}
+main{padding-bottom:64px}
+main.enter>*{animation:rise .35s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.wrap{max-width:1160px;margin:0 auto;padding:0 max(4vw,16px)}
+.home{max-width:1180px;margin:0 auto;padding:clamp(28px,4vw,52px) max(4vw,16px) 0}
+.home h1{font-size:clamp(30px,4.2vw,46px);max-width:20ch;text-wrap:balance;font-weight:800}
+.lead{margin:14px 0 0;max-width:68ch;font-size:17px;color:var(--muted)}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin:22px 0 0}
+.stats div b{display:block;font-size:24px;font-weight:800}
+.stats div span{font-size:13px;color:var(--muted)}
+.course{margin-top:34px;border:1px solid var(--line);border-radius:16px;padding:22px clamp(16px,2.4vw,28px) 24px;background:linear-gradient(180deg,var(--soft),var(--bg) 70%)}
+.chead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+.chead h2{font-size:22px}
+.chead span{color:var(--muted);font-size:14.5px}
+.chead .pct{margin-left:auto;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums}
+.route{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px 12px}
+.route li{position:relative;padding-top:28px;animation:rise .4s ease-out both}
+.route li::before{content:"";position:absolute;left:10px;right:-12px;top:10px;border-top:2px dashed var(--line)}
+.route li::after{content:"";position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:2px solid var(--acc);box-sizing:border-box}
+.route li.part::after{background:linear-gradient(90deg,var(--acc) 50%,var(--bg) 50%)}
+.route li.done::after{background:var(--ok);border-color:var(--ok)}
+.route a{display:flex;flex-direction:column;gap:6px;color:var(--ink);text-decoration:none;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;height:100%;transition:border-color .15s,transform .15s,box-shadow .15s}
+.route a:hover{border-color:var(--acc);transform:translateY(-2px);box-shadow:0 6px 16px -10px color-mix(in srgb,var(--acc) 60%,transparent)}
+.route .rn{font-size:12.5px;font-weight:600;color:var(--acc)}
+.route .rt{font-weight:700;font-size:14px;line-height:1.3;flex:1}
+.route .bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.route .bar i{display:block;height:100%;background:var(--ok)}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:40px}
+.how div{border-top:2px solid var(--acc);padding-top:12px}
+.how h3{font-size:17px;margin-bottom:6px}
+.how p{margin:0;color:var(--muted);font-size:15px}
+.reset{margin-top:28px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;color:var(--muted);font-size:15px}
+.labhead{border-bottom:1px solid var(--line);padding:34px 0 0;background:var(--soft)}
+.kick{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:var(--muted)}
+.kick b{color:var(--acc)}
+.labhead h1{font-size:clamp(26px,3.6vw,40px);margin:8px 0 10px;text-wrap:balance;font-weight:800}
+.labhead p{margin:0;color:var(--muted);max-width:68ch}
+.prog{display:flex;align-items:center;gap:12px;margin:18px 0 0;font-size:14px;color:var(--muted)}
+.prog .bar{flex:1;max-width:260px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--ok);transition:width .4s ease}
+.tabs{display:flex;gap:2px;margin-top:18px;overflow-x:auto;position:sticky;top:0;background:var(--soft);z-index:5}
+.tabs a{flex:none;padding:12px 14px;text-decoration:none;color:var(--muted);font-weight:600;font-size:15px;border-bottom:3px solid transparent;transition:color .15s,border-color .15s}
+.tabs a:hover{color:var(--ink);border-bottom-color:var(--acc)}
+section.part{padding-top:36px}
+section.part>h2{font-size:26px;margin-bottom:16px;display:flex;gap:12px;align-items:baseline}
+section.part>h2 small{font:500 15px Inter,sans-serif;color:var(--muted)}
+.prose h4{font-size:18.5px;margin:28px 0 10px}
+.prose p,.prose ul,.prose ol{max-width:72ch}
+.prose li{margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 4px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:14px;background:var(--soft)}
+.scroll{overflow-x:auto}
+.note{background:var(--accsoft);border-radius:10px;padding:14px 16px;margin:20px 0;font-size:15px;max-width:76ch}
+.note b{color:var(--accink)}
+.steps{counter-reset:st;margin:14px 0;max-width:76ch}
+.steps li{counter-increment:st;list-style:none;position:relative;padding:8px 0 8px 40px;border-bottom:1px dashed var(--line)}
+.steps li:last-child{border-bottom:none}
+.steps li::before{content:counter(st);position:absolute;left:0;top:7px;width:26px;height:26px;border-radius:8px;background:var(--accsoft);color:var(--accink);font:700 12.5px "JetBrains Mono",monospace;display:grid;place-items:center}
+.steps b{display:block;font-size:14.8px}
+.steps span{color:var(--muted);font-size:14.3px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips span{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:13.5px;font-weight:600}
+/* editor */
+.ed{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--ed);margin:12px 0}
+.edbar{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 14px;background:var(--soft);border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.edbar .f{font-family:"JetBrains Mono",monospace}
+.edbar .bug{color:var(--warn);font-weight:600;font-family:Inter,sans-serif}
+.edbar button{margin-left:auto}
+pre.code{margin:0;padding:12px 0;overflow-x:auto;font-size:13.6px;line-height:1.6;counter-reset:ln}
+pre.code .l{display:block;padding-right:16px;white-space:pre}
+pre.code .l::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2em;padding-right:1em;text-align:right;color:var(--muted);opacity:.55;user-select:none}
+.k{color:var(--k);font-weight:600}.s{color:var(--s)}.cm{color:var(--cm);font-style:italic}.nm{color:var(--nm)}.dv{color:var(--dv)}
+button.btn{font:600 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:7px 12px;min-height:34px;cursor:pointer;transition:border-color .15s}
+button.btn:hover{border-color:var(--acc)}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* generic desktop / admin-panel window mock-up */
+.appwin{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);box-shadow:0 14px 30px -20px rgba(15,20,30,.35);margin:14px 0;max-width:640px}
+.aw-tb{display:flex;align-items:center;gap:7px;background:var(--soft);padding:9px 12px;border-bottom:1px solid var(--line)}
+.aw-tb i{width:11px;height:11px;border-radius:50%;flex:none}
+.aw-tb i:nth-child(1){background:#ff5f57}.aw-tb i:nth-child(2){background:#febc2e}.aw-tb i:nth-child(3){background:#28c840}
+.aw-tb span{margin-left:6px;font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aw-menu{display:flex;gap:2px;padding:6px 12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);flex-wrap:wrap}
+.aw-menu span{padding:3px 7px}
+.aw-ribbon{display:flex;gap:3px;padding:7px 10px;border-bottom:1px solid var(--line);background:var(--soft);overflow-x:auto}
+.aw-ribbon span{padding:5px 11px;border-radius:7px;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.aw-ribbon span.on{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.aw-wrap{display:flex;min-height:130px}
+.aw-side{width:138px;flex:none;border-right:1px solid var(--line);background:var(--soft);padding:10px 8px;font-size:12px}
+.aw-side div{padding:6px 8px;border-radius:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:1px}
+.aw-side div.on{background:var(--accsoft);color:var(--accink);font-weight:600}
+.aw-body{flex:1;padding:14px 16px;min-width:0;font-size:13.6px}
+.aw-status{border-top:1px solid var(--line);padding:6px 12px;font-size:11px;color:var(--muted);background:var(--soft)}
+.skl{height:9px;border-radius:4px;background:var(--line);margin:7px 0}
+.skl.w1{width:88%}.skl.w2{width:68%}.skl.w3{width:48%}.skl.w4{width:30%}
+.skl.h{height:14px;background:color-mix(in srgb,var(--ink) 65%, var(--line));margin-bottom:10px}
+.aw-btn{display:inline-block;padding:5px 13px;border:1px solid var(--line);border-radius:7px;font-size:12px;font-weight:600;background:var(--bg);color:var(--ink);margin:2px 5px 2px 0}
+.aw-btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.aw-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.aw-row:last-child{border-bottom:none}
+.aw-row .ic{width:26px;height:26px;border-radius:7px;background:var(--accsoft);flex:none;display:grid;place-items:center;font-size:13px}
+.aw-chip{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--oksoft);color:var(--ok);white-space:nowrap}
+.aw-chip.warn{background:#fff3da;color:var(--warn)}
+.aw-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.aw-card{border:1px solid var(--line);border-radius:9px;padding:9px 10px}
+.aw-card b{display:block;font-size:16px}
+.aw-card span{font-size:11px;color:var(--muted)}
+/* browser mock-up */
+.browser{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;color:#1f2328;box-shadow:0 14px 30px -20px rgba(15,20,30,.35);margin:14px 0}
+.br-tb{display:flex;align-items:center;gap:7px;background:#f0f1f3;padding:9px 12px;border-bottom:1px solid #d8dee4}
+.br-tb i{width:11px;height:11px;border-radius:50%;flex:none}
+.br-tb i:nth-child(1){background:#ff5f57}.br-tb i:nth-child(2){background:#febc2e}.br-tb i:nth-child(3){background:#28c840}
+.br-url{flex:1;background:#fff;border:1px solid #d8dee4;border-radius:20px;padding:5px 14px;font-size:12px;color:#444;font-family:"JetBrains Mono",monospace;margin-left:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.br-body{padding:22px 24px;font-family:Inter,sans-serif;color:#1f2328}
+.br-body h1{font-size:22px;margin:0 0 8px;font-weight:800}
+.br-body h2{font-size:17px;margin:14px 0 6px;font-weight:700}
+.br-body p{margin:0 0 8px;font-size:13.6px;color:#444;max-width:60ch}
+.br-body nav{display:flex;gap:16px;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid #e8e8ee;font-size:12.5px;font-weight:700}
+.br-body nav a{color:#0b65d8;text-decoration:none}
+.br-body footer{margin-top:16px;padding-top:10px;border-top:1px solid #e8e8ee;font-size:11.5px;color:#8a8f98}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:8px 0}
+.gal i{display:block;aspect-ratio:4/3;border-radius:8px;background:linear-gradient(135deg,#eef0f5,#d8dee4);position:relative}
+.gal i::after{content:"🖼";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;opacity:.55}
+.br-body .gal i{background:linear-gradient(135deg,#eef2fb,#dbe6fb)}
+.sitemap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0;font-size:13.5px;font-weight:600}
+.sitemap .nd{border:1px solid var(--line);border-radius:9px;padding:8px 13px;background:var(--soft)}
+.sitemap .nd.main{background:var(--accsoft);color:var(--accink);border-color:transparent}
+.sitemap .ar{color:var(--muted);font-weight:400}
+/* examples / tasks */
+.ex{padding:22px 0;border-top:1px solid var(--line)}
+.ex:first-of-type{border-top:0;padding-top:4px}
+.ex h3{font-size:19px}
+.ex>p{margin:6px 0 0;color:var(--muted)}
+.lbl{font:600 13px Inter,sans-serif;color:var(--muted);margin:14px 0 -4px;display:flex;gap:12px;align-items:center}
+.duo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:4px 0 8px}
+.media a{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;transition:border-color .15s,transform .15s}
+.media a:hover{border-color:var(--acc);transform:translateY(-1px)}
+.media .ic{width:40px;height:40px;flex:none;border-radius:10px;display:grid;place-items:center;background:#e62117;color:#fff}
+.media .ic.doc{background:var(--accsoft);color:var(--acc)}
+.media span{font-size:14px;line-height:1.35}
+.media small{display:block;color:var(--muted);font-size:12.5px}
+.tgroup{font-size:17px;margin:26px 0 0;padding-top:20px;border-top:2px solid var(--ink)}
+.task{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 14px;padding:20px 0;border-top:1px solid var(--line)}
+.tgroup+.task{border-top:0}
+.task .no{font:800 26px/1 Inter,sans-serif;color:var(--acc);padding-top:2px;transition:color .2s}
+.task.done .no{color:var(--ok)}
+.task .tx{font-size:16.5px;max-width:70ch;margin:0}
+.lvl{display:inline-block;font-size:12px;font-weight:600;border-radius:20px;padding:1px 9px;margin-left:6px;vertical-align:2px;background:var(--soft);border:1px solid var(--line);color:var(--muted)}
+.task .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.chk{display:inline-flex;align-items:center;gap:8px;font:600 14px Inter,sans-serif;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:38px;user-select:none;transition:border-color .2s,background .2s,color .2s}
+.chk input{width:18px;height:18px;accent-color:var(--ok);margin:0}
+.task.done .chk{border-color:var(--ok);color:var(--ok);background:var(--oksoft)}
+details.hint{margin-top:10px;max-width:70ch}
+details.hint summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:15px;width:max-content;max-width:100%}
+details.hint div{margin-top:8px;padding:12px 14px;background:var(--accsoft);border-radius:8px;font-size:14.6px;animation:rise .25s ease-out}
+.pager{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:44px}
+.pager a{display:block;border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink);transition:border-color .15s}
+.pager a:hover{border-color:var(--acc)}
+.pager small{display:block;color:var(--muted);font-size:13px}
+.pager b{font-size:15px;line-height:1.3}
+.pager .nx{text-align:right;grid-column:2}
+.res{padding:16px 0;border-top:1px solid var(--line)}
+.res a{font-weight:700;font-size:16.5px;text-decoration:none}
+.res p{margin:4px 0 0;color:var(--muted);font-size:15px}
+mark{background:light-dark(#fff1a8,#5a4a10);color:inherit;border-radius:2px}
+.empty{color:var(--muted);padding:30px 0}
+@media(max-width:1100px){.duo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){
+.app{grid-template-columns:minmax(0,1fr)}
+.side{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);z-index:30;translate:-100% 0;transition:translate .25s}
+.app.open .side{translate:0 0;box-shadow:0 0 40px rgba(0,0,0,.25)}
+.app.open .veil{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20}
+.top{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(4vw,16px)}
+.top button{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
+.top b{font-weight:800}
+.tabs{top:61px}
+html{scroll-padding-top:120px}
+.how{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+.task{grid-template-columns:minmax(0,1fr)}
+.task .no{font-size:20px}
+.pager{grid-template-columns:minmax(0,1fr)}.pager .nx{grid-column:1}
+.route{grid-template-columns:minmax(0,1fr);gap:10px}
+.route li{padding:0 0 0 34px}
+.route li::before{left:10px;right:auto;top:24px;bottom:-12px;border-top:0;border-left:2px dashed var(--line)}
+.route li:last-child::before{display:none}
+.route li::after{top:12px}
+table{font-size:13.5px}th,td{padding:7px 6px}
+pre.code{font-size:12.6px}
+.aw-wrap{flex-direction:column}.aw-side{width:auto;display:flex;gap:4px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="app" id="app">
+<aside class="side" id="side">
+  <a class="brand" href="#home"><span class="logo">W</span><span><b>Практикум Web-программирования</b><small>ПМ 05 · Web-ресурсы</small></span></a>
+  <label class="search" for="q"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Поиск по заданиям и теории" autocomplete="off"></label>
+  <nav class="nav" id="nav"></nav>
+  <div class="sidefoot">Высший техническо-гуманитарный колледж<br>Преподаватель: Парфенов С.В.</div>
+</aside>
+<div class="veil" id="veil"></div>
+<div>
+  <div class="top"><button id="menu" aria-label="Открыть меню"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b>Web-программирование</b></div>
+  <main id="main"><div class="wrap"><p>Загрузка…</p></div></main>
+</div>
+</div>
+<script>
+const LABS = [];
+const yt = q => ({t: q, q});
+const doc = (t,u) => ({t,u});
 
-<div class="progress" id="progress"></div>
+/* ===================== РАЗДЕЛ 1 · Интернет и сайты ===================== */
 
-<div class="app">
+LABS.push({
+id:'r1l1', sec:1, num:1, rup:'1.1–1.2, 1.4', title:'Как устроен Интернет: от адреса до страницы на экране',
+short:'Что такое Интернет и Всемирная паутина, путь запроса от браузера до сервера, работа с адресной строкой и историей',
+videos:[yt('как работает интернет простыми словами'), yt('история интернета ARPANET документальный')],
+docs:[],
+theory:`
+<p>Интернет — всемирная сеть из миллионов компьютеров (серверов и устройств пользователей), которые обмениваются данными по общим правилам — протоколам. Сеть появилась в конце 1960-х как военно-научный проект ARPANET; в 1991 году Тим Бернерс-Ли запустил поверх неё Всемирную паутину (World Wide Web) — систему сайтов и ссылок, которую мы называем «интернетом» в быту.</p>
+<div class="note"><b>Интернет ≠ Веб.</b> Интернет — это сеть проводов и каналов связи. Веб (WWW) — лишь одна из служб, работающая поверх Интернета, наравне с электронной почтой и мессенджерами.</div>
+<h4>Путь запроса: что происходит после ввода адреса</h4>
+<ol class="steps">
+<li><b>1. Вы вводите адрес</b><span>Например <code>vtgk.kz</code> в адресную строку браузера Chrome, Firefox или Edge.</span></li>
+<li><b>2. DNS переводит имя в IP-адрес</b><span>Доменное имя — «человеческий» псевдоним числового IP-адреса сервера. DNS-сервер хранит эти соответствия и подсказывает браузеру нужный IP.</span></li>
+<li><b>3. Браузер отправляет запрос серверу</b><span>По протоколу HTTP или HTTPS запрос «долетает» до сервера, где физически хранятся файлы сайта.</span></li>
+<li><b>4. Сервер отвечает файлами страницы</b><span>HTML, CSS, изображения, скрипты — всё это скачивается в браузер пользователя.</span></li>
+<li><b>5. Браузер собирает и показывает страницу</b><span>Браузер читает HTML и CSS и рисует готовую страницу на экране.</span></li>
+</ol>
+<h4>Работа с браузером</h4>
+<div class="scroll"><table><thead><tr><th>Действие</th><th>Как сделать</th></tr></thead><tbody>
+<tr><td>Добавить закладку</td><td>Звёздочка справа в адресной строке, либо <code>Ctrl+D</code></td></tr>
+<tr><td>Открыть историю посещений</td><td>Меню браузера (⋮) → «История», либо <code>Ctrl+H</code></td></tr>
+<tr><td>Поиск по открытой странице</td><td><code>Ctrl+F</code></td></tr>
+<tr><td>Новая вкладка / переключение</td><td><code>Ctrl+T</code> — новая, <code>Ctrl+Tab</code> — переключить</td></tr>
+</tbody></table></div>
+`,
+examples:[],
+tasks:[
+{t:'Составьте конспект (10–12 пунктов) ключевых дат истории Интернета: от ARPANET до современных облачных сервисов.'},
+{t:'Нарисуйте от руки или в графическом редакторе схему «Как открывается сайт»: браузер → DNS → сервер → браузер.'},
+{t:'Откройте любой сайт, добавьте его в закладки, затем найдите его же в истории браузера — опишите, какими кнопками вы это сделали.'}
+]});
 
-  <aside class="sidenav">
-    <div class="brand">
-      <svg class="brand-mark" viewBox="0 0 48 48" fill="none">
-        <rect x="6" y="14" width="24" height="24" rx="6" fill="#5b62f4"/>
-        <rect x="18" y="8" width="24" height="24" rx="6" fill="#0ea89f" opacity="0.9"/>
-        <rect x="12" y="20" width="24" height="24" rx="6" fill="#ff6a4d" opacity="0.85"/>
-      </svg>
-      <div class="brand-text">
-        <h1>Веб-мастерская</h1>
-        <span>Курс основ веб-разработки</span>
-      </div>
-    </div>
+LABS.push({
+id:'r1l2', sec:1, num:2, rup:'1.3, 1.5', title:'Виды сайтов и выбор программы для разработки',
+short:'Сайт и веб-страница, основные типы сайтов, сравнение способов создания сайта — от блокнота до готовых CMS',
+videos:[yt('Microsoft Expression Web обзор программы для начинающих'), yt('виды сайтов landing корпоративный интернет магазин')],
+docs:[],
+theory:`
+<p>Веб-страница — один отдельный HTML-документ. Сайт — набор связанных между собой страниц, объединённых общим адресом (доменом), оформлением и навигацией.</p>
+<h4>Основные виды сайтов</h4>
+<div class="scroll"><table><thead><tr><th>Вид</th><th>Что это</th><th>Пример</th></tr></thead><tbody>
+<tr><td>Сайт-визитка</td><td>1–5 страниц о человеке или компании</td><td>страница мастера, репетитора</td></tr>
+<tr><td>Корпоративный сайт</td><td>о компании, услуги, новости</td><td>сайт колледжа, завода</td></tr>
+<tr><td>Интернет-магазин</td><td>каталог товаров, корзина, оплата</td><td>магазин одежды, техники</td></tr>
+<tr><td>Блог</td><td>лента статей по датам</td><td>личный блог, новостной паблик</td></tr>
+<tr><td>Портал</td><td>множество разделов и сервисов</td><td>новостной или образовательный портал</td></tr>
+<tr><td>Landing page</td><td>одна страница под одну задачу</td><td>страница акции, регистрации на курс</td></tr>
+</tbody></table></div>
+<h4>Чем создавать сайт</h4>
+<p>Наш курс проходит путь от простого к сложному: визуальный редактор Expression Web и язык HTML/CSS → готовые системы управления сайтом (CMS) Joomla и WordPress.</p>
+<div class="scroll"><table><thead><tr><th>Способ</th><th>Суть</th><th>Для кого</th></tr></thead><tbody>
+<tr><td>Блокнот / Notepad++</td><td>код пишется вручную целиком</td><td>хотите понимать HTML/CSS «изнутри»</td></tr>
+<tr><td><b>Microsoft Expression Web</b></td><td>визуальный редактор: страница и код одновременно</td><td>начинающие — отсюда стартует курс</td></tr>
+<tr><td>CMS Joomla / WordPress</td><td>готовая система, сайт собирается через админку</td><td>быстрое создание сайта без кода</td></tr>
+<tr><td>Онлайн-конструкторы</td><td>Tilda, Wix — сайт в браузере без установки</td><td>простые одностраничники</td></tr>
+</tbody></table></div>
+`,
+examples:[],
+tasks:[
+{t:'Найдите по одному реальному примеру каждого вида сайта (визитка, интернет-магазин, блог, портал, landing page) и опишите в 1–2 предложениях их отличия по структуре.'},
+{t:'Заполните таблицу «Программы для создания сайтов»: название, тип (редактор / CMS / конструктор), нужен ли код, стоимость.'}
+]});
 
-    <ul class="navlist" id="navlist">
-      <li><a href="#hero" class="nav-link active"><span class="idx">·</span>Начало</a></li>
-      <li><a href="#html" class="nav-link"><span class="idx">01</span>Основы HTML</a></li>
-      <li><a href="#expression" class="nav-link"><span class="idx">02</span>Expression Web</a></li>
-      <li><a href="#github" class="nav-link"><span class="idx">03</span>Публикация на GitHub</a></li>
-    </ul>
+/* ===================== РАЗДЕЛ 2 · Expression Web, HTML, CSS ===================== */
 
-    <div class="side-foot">
-      <p><strong>Специальность</strong><br>06130100 — Программное обеспечение (по видам)</p>
-      <p style="margin-top:10px;"><strong>Преподаватель</strong><br>С.В. Парфенов</p>
-    </div>
-  </aside>
+LABS.push({
+id:'r2l1', sec:2, num:1, rup:'2.1–2.3', title:'Интерфейс Expression Web. Первая страница и работа с текстом',
+short:'Создание сайта в программе, панели интерфейса, заголовки и абзацы, маркированные и нумерованные списки',
+videos:[yt('Expression Web интерфейс создание сайта урок'), yt('HTML заголовки абзацы списки для начинающих')],
+docs:[],
+theory:`
+<h4>Создание сайта и первой страницы</h4>
+<ol class="steps">
+<li><b>1. Запустите программу</b><span><code>Пуск → Microsoft Expression Web</code>.</span></li>
+<li><b>2. Создайте сайт</b><span>Меню <code>Файл → Создать → Веб-сайт</code> → «Сайт с одной страницей» → укажите папку (без пробелов и кириллицы в пути).</span></li>
+<li><b>3. Изучите панели</b><span>Слева — «Список папок» со всеми файлами сайта. В центре — рабочая область с тремя вкладками внизу: <code>Дизайн</code> (только визуально), <code>Разделение</code> (код + результат), <code>Код</code> (только HTML). Справа можно открыть «Управление стилями CSS».</span></li>
+<li><b>4. Сохраните главную страницу</b><span>Она обязательно должна называться <code>index.html</code> — <code>Файл → Сохранить как</code> или <code>Ctrl+S</code>.</span></li>
+</ol>
+<h4>Заголовки, абзацы и списки</h4>
+<ul>
+<li>Выделите текст → в выпадающем списке стилей абзаца на панели инструментов выберите <code>Heading 1</code> … <code>Heading 6</code> — от самого крупного заголовка к мелкому.</li>
+<li>После заголовка нажмите <code>Enter</code> — стиль абзаца станет <code>Normal</code>, можно печатать обычный текст.</li>
+<li>Маркированный список: выделите строки → кнопка <code>Bullets</code> на панели инструментов (или <code>Формат → Маркеры и нумерация</code>).</li>
+<li>Нумерованный список: та же панель, кнопка <code>Numbering</code>.</li>
+</ul>
+<p>Проверить страницу в браузере можно в любой момент клавишей <code>F12</code>.</p>
+`,
+examples:[
+{t:'Разметка страницы «О себе»',d:'Заголовок через стиль Heading 1, два абзаца текста, маркированный список увлечений.',
+code:`<h1>Иванов Алишер</h1>
+<p>Учусь на техника информационных систем в ВТГК.</p>
+<p>Люблю разбираться, как устроены сайты и программы.</p>
+<ul>
+  <li>Программирование</li>
+  <li>Баскетбол</li>
+  <li>Фотография</li>
+</ul>`,
+browser:{url:'index.html',body:`<h1>Иванов Алишер</h1><p>Учусь на техника информационных систем в ВТГК.</p><p>Люблю разбираться, как устроены сайты и программы.</p><p>• Программирование &nbsp; • Баскетбол &nbsp; • Фотография</p>`}}
+],
+tasks:[
+{t:'Создайте в Expression Web сайт с одной страницей, сохраните главный файл строго как index.html.'},
+{t:'На странице «О себе» сделайте заголовок Heading 1 с вашим именем и 2–3 абзаца текста о себе.'},
+{t:'Добавьте маркированный список из 3–5 увлечений и нумерованный список из 3 жизненных целей.'},
+{t:'Проверьте страницу клавишей F12 — опишите, что изменилось по сравнению с режимом «Дизайн».'}
+]});
 
-  <main class="content">
+LABS.push({
+id:'r2l2', sec:2, num:2, rup:'2.4–2.8', title:'Изображения, гиперссылки, таблицы и сайт из нескольких страниц',
+short:'ЛПЗ №1–2: вставка картинок и ссылок, создание новых страниц сайта, таблицы, подготовка изображений',
+videos:[yt('Expression Web вставка изображений гиперссылка урок'), yt('HTML таблицы для начинающих')],
+docs:[],
+theory:`
+<h4>Изображения и гиперссылки</h4>
+<ol class="steps">
+<li><b>Вставить изображение</b><span><code>Вставка → Изображение → Из файла</code> → выберите картинку. Обязательно заполните поле <code>Alt-текст</code> — описание на случай, если изображение не загрузится.</span></li>
+<li><b>Добавить новую страницу сайта</b><span>Правый клик по имени сайта в «Списке папок» → <code>Создать → Страница</code>. Назовите, например, <code>about.html</code>.</span></li>
+<li><b>Сделать гиперссылку</b><span>Выделите текст или картинку → <code>Ctrl+K</code> (или <code>Вставка → Гиперссылка</code>) → выберите файл страницы, на которую должна вести ссылка.</span></li>
+</ol>
+<h4>Таблицы и изображения</h4>
+<ul>
+<li>Вставить таблицу: <code>Таблица → Вставить таблицу</code> → укажите число строк и столбцов.</li>
+<li>Перед вставкой уменьшите фото в графическом редакторе до ширины 600–900&nbsp;px — сайт будет грузиться быстрее.</li>
+</ul>
+<div class="note"><b>Важно:</b> каждая новая страница должна содержать одинаковое меню-навигацию (ссылки на все остальные страницы сайта) — тогда посетитель может перейти с любой страницы на любую.</div>
+`,
+examples:[
+{t:'Меню из ссылок на три страницы',d:'Одинаковый блок ссылок копируется в начало каждой страницы сайта.',
+code:`<nav>
+  <a href="index.html">Главная</a>
+  <a href="about.html">О себе</a>
+  <a href="contacts.html">Контакты</a>
+</nav>`,
+browser:{url:'about.html',body:`<nav><a>Главная</a><a>О себе</a><a>Контакты</a></nav><h1>О себе</h1><p>Расскажу немного о себе и своих увлечениях.</p>`}}
+],
+tasks:[
+{t:'Создайте сайт из 3 страниц (Главная, О себе, Контакты) с одинаковым меню-навигацией на каждой.'},
+{t:'На каждой странице разместите хотя бы одну картинку с заполненным alt-текстом.'},
+{t:'Добавьте таблицу (например, расписание занятий — 5 столбцов × 7 строк).'},
+{t:'Проверьте переходы: с любой страницы должно быть видно ссылку на все остальные.'}
+]});
 
-    <!-- ================= HERO ================= -->
-    <section id="hero" class="hero">
-      <div>
-        <div class="hero-eyebrow"><span class="dot"></span>Практический мини-курс · 3 модуля</div>
-        <h2>От пустой страницы<br>до <em>своего сайта</em><br>в интернете</h2>
-        <p class="hero-lead">Три шага, которые нужны, чтобы собрать веб-страницу руками, довести её до готового вида в редакторе и показать миру: разметка HTML, визуальная разработка в Microsoft Expression Web и публикация через GitHub Pages.</p>
-        <div class="hero-actions">
-          <a href="#html" class="btn btn-primary">Начать с модуля 01 →</a>
-          <a href="#github" class="btn btn-ghost">Сразу к публикации</a>
-        </div>
-        <div class="hero-modules">
-          <a href="#html" class="mini-card"><span class="num">01</span><span class="lbl">Основы HTML</span></a>
-          <a href="#expression" class="mini-card"><span class="num">02</span><span class="lbl">Expression Web</span></a>
-          <a href="#github" class="mini-card"><span class="num">03</span><span class="lbl">Публикация на GitHub</span></a>
-        </div>
-      </div>
+LABS.push({
+id:'r2l3', sec:2, num:3, rup:'2.9–2.13', title:'Язык HTML: структура, теги, формы. ЛПЗ №3',
+short:'Структура HTML-документа, режимы «Код» и «Разделение», исправление ошибок в коде, поля ввода и формы',
+videos:[yt('HTML для начинающих основные теги урок'), yt('HTML формы input textarea button урок')],
+docs:[doc('Справочник тегов HTML — MDN','https://developer.mozilla.org/ru/docs/Web/HTML/Element')],
+theory:`
+<p>HTML (HyperText Markup Language) — язык разметки страницы. Каждый элемент открывается и закрывается тегом, теги вкладываются друг в друга, как коробки одна в другой.</p>
+@@code:skeleton@@
+<h4>Переключение режимов в Expression Web</h4>
+<ul>
+<li>Внизу окна — три вкладки: <code>Дизайн</code>, <code>Разделение</code> (код и результат одновременно), <code>Код</code> (только HTML).</li>
+<li>В режиме «Разделение» клик по элементу сверху подсвечивает соответствующую строку кода снизу — удобно находить «свой» тег.</li>
+<li>Незакрытый тег или неверный атрибут Expression Web подчеркнёт волнистой линией — наведите курсор, чтобы увидеть подсказку.</li>
+</ul>
+<h4>Формы на странице</h4>
+<p>Форма собирает данные от посетителя: имя, сообщение, выбор из списка. Вставляется через <code>Вставка → Форма</code>.</p>
+@@code:form@@
+`,
+snip:{skeleton:`<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8">
+    <title>Моя страница</title>
+  </head>
+  <body>
+    <h1>Привет!</h1>
+  </body>
+</html>`,
+form:`<form>
+  <label>Имя: <input type="text"></label>
+  <label>Сообщение: <textarea></textarea></label>
+  <button type="submit">Отправить</button>
+</form>`},
+examples:[
+{t:'Код с ошибкой: найдите незакрытый тег',d:'Такую страницу Expression Web подчеркнёт волнистой линией в режиме «Код».',
+code:`<h1>Моя страница
+<p>Текст абзаца</p>`, bug:true}
+],
+tasks:[
+{t:'Откройте свой сайт в режиме «Код», подпишите в комментариях назначение 8–10 использованных тегов.'},
+{t:'Намеренно уберите закрывающий тег у любого элемента, посмотрите на подсказку редактора, затем исправьте ошибку.', code:`<h1>Заголовок страницы
+<p>Текст после заголовка.</p>`, level:'найди ошибку'},
+{t:'Добавьте на страницу «Контакты» форму обратной связи с полями «Имя», «Email», «Сообщение» и кнопкой отправки.'}
+]});
 
-      <div class="stage" id="stage">
-        <div class="device" id="device">
-          <div class="screen">
-            <div class="screen-bar"><i></i><i></i><i></i><span>index.html</span></div>
-            <div class="code-line k1"></div>
-            <div class="code-line k2 indent"></div>
-            <div class="code-line k4 indent"></div>
-            <div class="code-line k3 indent"></div>
-            <div class="code-line k6 indent"></div>
-            <div class="code-line k5"></div>
-            <div class="code-line k2"></div>
-          </div>
-          <div class="chip c1">&lt;html&gt;</div>
-          <div class="chip c2">git push</div>
-          <div class="chip c3">style.css</div>
-          <div class="chip c4">Pages ✓</div>
-        </div>
-      </div>
-    </section>
+LABS.push({
+id:'r2l4', sec:2, num:4, rup:'2.14–2.18', title:'CSS: стили, блоки и макет страницы. ЛПЗ №4–5',
+short:'Подключение CSS, цвет и шрифт, блочная модель, макет «шапка — меню — содержимое — подвал», меню на CSS',
+videos:[yt('CSS для начинающих урок стили сайта'), yt('CSS макет сайта header nav footer flexbox')],
+docs:[doc('Справочник свойств CSS — MDN','https://developer.mozilla.org/ru/docs/Web/CSS/Reference')],
+theory:`
+<p>CSS (Cascading Style Sheets) отвечает за оформление: цвета, шрифты, отступы, фон. HTML — «скелет» страницы, CSS — «одежда».</p>
+<h4>Подключение стилей</h4>
+<ol class="steps">
+<li><b>1. Создайте файл стилей</b><span>«Список папок» → правый клик → <code>Создать → CSS</code> → назовите <code>style.css</code>.</span></li>
+<li><b>2. Присоедините к странице</b><span>Панель <code>Управление стилями</code> справа → <code>Присоединить таблицу стилей</code> → выберите <code>style.css</code>.</span></li>
+<li><b>3. Создайте стиль</b><span>В панели стилей — <code>Создать стиль</code>, укажите селектор (например <code>h1</code>), задайте цвет и шрифт во вкладках открывшегося окна.</span></li>
+</ol>
+@@code:css@@
+<h4>Классический макет страницы</h4>
+<p>Сайт обычно состоит из четырёх блоков: шапка (header), меню (nav), содержимое (main) и подвал (footer).</p>
+@@code:layout@@
+<div class="note"><b>Совет:</b> держите все стили в одном общем файле <code>style.css</code> и подключайте его ко всем страницам сайта — тогда оформление останется одинаковым.</div>
+`,
+snip:{css:`body {
+  font-family: Arial, sans-serif;
+  background-color: #f5f6fb;
+  margin: 0;
+}
+h1 {
+  color: #0b65d8;
+}
+a {
+  color: #0b65d8;
+  text-decoration: none;
+}`,
+layout:`<header>Логотип и название сайта</header>
+<nav>
+  <a href="index.html">Главная</a>
+  <a href="about.html">О себе</a>
+</nav>
+<main>Основной текст страницы</main>
+<footer>© 2026-2027</footer>`},
+examples:[
+{t:'Горизонтальное меню на CSS',d:'Ссылки располагаются в ряд с помощью flexbox и получают фон при наведении.',
+code:`nav {
+  display: flex;
+  gap: 18px;
+  background: #0b65d8;
+  padding: 12px 20px;
+}
+nav a {
+  color: #fff;
+  font-weight: 600;
+}
+nav a:hover {
+  text-decoration: underline;
+}`,
+browser:{url:'index.html',body:`<nav style="background:#0b65d8;margin:-22px -24px 16px;padding:12px 24px"><a style="color:#fff">Главная</a> &nbsp; <a style="color:#fff">О себе</a> &nbsp; <a style="color:#fff">Контакты</a></nav><h1>Добро пожаловать</h1><p>Содержимое страницы под оформленным меню.</p>`}}
+],
+tasks:[
+{t:'Создайте style.css и подключите его ко всем страницам сайта.'},
+{t:'Оформите цвет фона страницы, цвет и шрифт заголовков, цвет ссылок.'},
+{t:'Соберите страницу из четырёх блоков: header, nav, main, footer.'},
+{t:'Оформите меню горизонтальной полосой с помощью CSS (цвет фона, ссылки в ряд, эффект при наведении).'}
+]});
 
-    <!-- ================= MODULE 01 — HTML ================= -->
-    <section id="html" class="module m-indigo">
-      <div class="module-head">
-        <div class="module-badge">01</div>
-        <div>
-          <div class="module-eyebrow">Модуль 01</div>
-          <h3>Основы HTML</h3>
-          <p class="module-sub">HTML (HyperText Markup Language) — язык разметки, который описывает структуру страницы: где заголовок, где текст, где картинка. Браузер читает эту разметку и превращает её в то, что видит пользователь.</p>
-        </div>
-      </div>
+LABS.push({
+id:'r2l5', sec:2, num:5, rup:'2.19–2.21', title:'Адаптивность, основы JavaScript, публикация сайта',
+short:'Вёрстка под экран телефона, первый скрипт на кнопку, единый стиль, проверка в разных браузерах',
+videos:[yt('javascript для начинающих первый скрипт'), yt('адаптивная вёрстка viewport meta для начинающих')],
+docs:[],
+theory:`
+<h4>Сайт для телефона</h4>
+<p>Без специальной строки в &lt;head&gt; сайт на экране смартфона будет выглядеть как уменьшенная копия десктопной версии. Строка ниже заставляет браузер телефона использовать настоящую ширину экрана:</p>
+@@code:viewport@@
+<h4>Первый скрипт на JavaScript</h4>
+<p>JavaScript добавляет странице интерактивность — реакцию на действия посетителя.</p>
+@@code:js@@
+<h4>Проверка и публикация</h4>
+<ul>
+<li>Откройте сайт поочерёдно в Chrome и Firefox — клавиша <code>F12</code> в Expression Web открывает браузер по умолчанию.</li>
+<li>Проверьте единый стиль: цвета, шрифты и отступы должны совпадать на всех страницах.</li>
+<li>Опубликуйте готовый сайт — см. раздел «Хостинг и GitHub Pages».</li>
+</ul>
+`,
+snip:{viewport:`<meta name="viewport" content="width=device-width, initial-scale=1">`,
+js:`<button onclick="alert('Спасибо, что заглянули!')">
+  Нажми меня
+</button>`},
+examples:[],
+tasks:[
+{t:'Добавьте строку viewport в &lt;head&gt; каждой страницы сайта и проверьте отображение на телефоне (или в режиме эмуляции браузера, F12 → значок телефона).'},
+{t:'Добавьте на любую страницу кнопку с простым JavaScript-действием (alert или смена текста).'},
+{t:'Пройдитесь по всем страницам сайта и убедитесь, что шрифты, цвета и отступы одинаковы.'}
+]});
 
-      <div class="grid-2">
-        <div class="stack">
-          <div class="card">
-            <h4>Минимальный скелет документа</h4>
-            <p>Любая HTML-страница начинается с одинаковой заготовки — её стоит запомнить наизусть.</p>
-          </div>
-          <pre class="code-block"><span class="cmt">&lt;!-- index.html --&gt;</span>
-<span class="tag">&lt;!DOCTYPE html&gt;</span>
-<span class="tag">&lt;html</span> <span class="attr">lang</span>=<span class="str">"ru"</span><span class="tag">&gt;</span>
-  <span class="tag">&lt;head&gt;</span>
-    <span class="tag">&lt;meta</span> <span class="attr">charset</span>=<span class="str">"UTF-8"</span><span class="tag">&gt;</span>
-    <span class="tag">&lt;title&gt;</span>Моя первая страница<span class="tag">&lt;/title&gt;</span>
-  <span class="tag">&lt;/head&gt;</span>
-  <span class="tag">&lt;body&gt;</span>
-    <span class="tag">&lt;h1&gt;</span>Привет, мир!<span class="tag">&lt;/h1&gt;</span>
-    <span class="tag">&lt;p&gt;</span>Это моя первая веб-страница.<span class="tag">&lt;/p&gt;</span>
-  <span class="tag">&lt;/body&gt;</span>
-<span class="tag">&lt;/html&gt;</span></pre>
-
-          <div class="callout">
-            <svg class="ic" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="16" fill="#eceeff"/><path d="M17 10v8" stroke="#5b62f4" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="23" r="1.6" fill="#5b62f4"/></svg>
-            <p><strong>Атрибуты</strong> уточняют элемент: <code>&lt;a href="about.html"&gt;</code> задаёт ссылку, <code>&lt;img src="foto.jpg" alt="Описание"&gt;</code> — картинку и текст на случай, если она не загрузится.</p>
-          </div>
-        </div>
-
-        <div class="stack">
-          <div class="card">
-            <h4>Теги вкладываются друг в друга</h4>
-            <p>Структура страницы — это вложенные контейнеры, как коробки одна в другой. Открывающий тег без закрывающего — частая ошибка.</p>
-            <div class="dom-wrap">
-              <div class="dom-fan">
-                <div class="dom-layer dom-l1">&lt;html&gt;<span class="close">&lt;/html&gt;</span></div>
-                <div class="dom-layer dom-l2">&lt;body&gt;<span class="close">&lt;/body&gt;</span></div>
-                <div class="dom-layer dom-l3">&lt;section&gt;<span class="close">&lt;/section&gt;</span></div>
-                <div class="dom-layer dom-l4">&lt;h1&gt;Привет, мир!&lt;/h1&gt;</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <h4>Теги, которые нужны чаще всего</h4>
-            <table class="tag-table">
-              <tr><th>Тег</th><th>Назначение</th></tr>
-              <tr><td class="tagname">h1–h6</td><td>Заголовки, от главного к мелкому</td></tr>
-              <tr><td class="tagname">p</td><td>Абзац текста</td></tr>
-              <tr><td class="tagname">a</td><td>Гиперссылка на другую страницу</td></tr>
-              <tr><td class="tagname">img</td><td>Изображение</td></tr>
-              <tr><td class="tagname">ul / li</td><td>Маркированный список и его пункты</td></tr>
-              <tr><td class="tagname">div / span</td><td>Универсальные блочный и строчный контейнеры</td></tr>
-              <tr><td class="tagname">header / main / footer</td><td>Смысловые (семантические) блоки страницы</td></tr>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= MODULE 02 — Expression Web ================= -->
-    <section id="expression" class="module m-teal">
-      <div class="module-head">
-        <div class="module-badge">02</div>
-        <div>
-          <div class="module-eyebrow">Модуль 02</div>
-          <h3>Работа в Microsoft Expression Web</h3>
-          <p class="module-sub">Expression Web — визуальный редактор сайтов от Microsoft: страница собирается перетаскиванием элементов, а HTML-код при этом пишется автоматически и виден рядом, в режиме «Split».</p>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="app-mock-wrap">
-          <div class="app-mock">
-            <div class="mock-titlebar"><i></i><i></i><i></i><span>Microsoft Expression Web — сайт-визитка</span></div>
-            <div class="mock-ribbon">
-              <span>Файл</span><span>Главная</span><span>Вставка</span><span>Стили</span><span>Таблица</span><span>Сайт</span>
-            </div>
-            <div class="mock-body">
-              <div class="mock-panel">
-                <div class="p-line" style="width:80%"></div>
-                <div class="p-line short"></div>
-                <div class="p-line" style="width:70%"></div>
-                <div class="p-line short"></div>
-                <div class="p-line" style="width:55%"></div>
-              </div>
-              <div class="mock-main">
-                <div class="mock-tabs"><span>Дизайн</span><span class="on">Разделить</span><span>Код</span></div>
-                <div class="mock-canvas">
-                  <div class="h"></div>
-                  <div class="l w1"></div>
-                  <div class="l w2"></div>
-                  <div class="l w3"></div>
-                </div>
-              </div>
-              <div class="mock-panel">
-                <div class="p-line short"></div>
-                <div class="p-line" style="width:90%"></div>
-                <div class="p-line" style="width:65%"></div>
-              </div>
-              <div class="mock-status">&lt;body&gt; &lt;section&gt; &lt;h1&gt; · Строка 12, столбец 4</div>
-            </div>
-          </div>
-
-          <div class="legend">
-            <div><span class="sq" style="background:#0ea89f"></span><span><b>Панель папок</b> — слева: файлы и структура сайта.</span></div>
-            <div><span class="sq" style="background:#5b62f4"></span><span><b>Режим «Разделить»</b> — сверху видно результат, снизу — код HTML, который меняется сам.</span></div>
-            <div><span class="sq" style="background:#ff6a4d"></span><span><b>Панель стилей</b> — справа: свойства CSS для выделенного элемента.</span></div>
-          </div>
-        </div>
-
-        <div class="stack">
-          <div class="card">
-            <h4>Типичный порядок работы над страницей</h4>
-            <table class="tag-table">
-              <tr><th>Шаг</th><th>Что делаем</th></tr>
-              <tr><td class="tagname">1</td><td>Файл → Создать сайт, выбрать папку проекта</td></tr>
-              <tr><td class="tagname">2</td><td>Добавить страницу и переключиться в режим «Разделить»</td></tr>
-              <tr><td class="tagname">3</td><td>Вставлять заголовки, текст, изображения через ленту «Вставка»</td></tr>
-              <tr><td class="tagname">4</td><td>Открыть «Управление стилями» и оформить внешний вид через CSS</td></tr>
-              <tr><td class="tagname">5</td><td>Нажать F12 — предпросмотр страницы в браузере</td></tr>
-              <tr><td class="tagname">6</td><td>Сохранить сайт: Файл → Сохранить все</td></tr>
-            </table>
-          </div>
-
-          <div class="callout">
-            <svg class="ic" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="16" fill="#e3f8f6"/><path d="M11 17l4 4 8-9" stroke="#0a7b75" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-            <p><strong>Почему это полезно:</strong> визуальная сборка ускоряет вёрстку, а постоянно открытый код в режиме «Разделить» помогает понять, каким тегам и атрибутам соответствуют элементы на экране — это связывает практику с модулем 01.</p>
-          </div>
-
-          <div class="callout">
-            <svg class="ic" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="16" fill="#fff3ee"/><path d="M17 12v6" stroke="#c94b32" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="21.5" r="1.6" fill="#c94b32"/></svg>
-            <p><strong>Совет:</strong> после автоматической сборки открывайте вкладку «Код» и проверяйте, что теги закрыты правильно и вложены аккуратно — редактор иногда добавляет лишнюю разметку.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= MODULE 03 — GitHub ================= -->
-    <section id="github" class="module m-coral">
-      <div class="module-head">
-        <div class="module-badge">03</div>
-        <div>
-          <div class="module-eyebrow">Модуль 03</div>
-          <h3>Публикация сайта на GitHub</h3>
-          <p class="module-sub">GitHub хранит код проекта и умеет отдавать HTML-файлы как настоящий сайт — бесплатно, по ссылке вида <code>username.github.io</code>. Ниже — последовательность из шести шагов от чистого репозитория до открытой в браузере страницы.</p>
-        </div>
-      </div>
-
-      <div class="steps">
-
-        <div class="step">
-          <div class="step-num">1</div>
-          <div>
-            <h4>Создайте аккаунт и репозиторий</h4>
-            <p>На github.com зарегистрируйтесь, затем нажмите <b>New repository</b>. Укажите имя, например <code>my-site</code>, отметьте «Public» и создайте репозиторий — это папка проекта в облаке.</p>
-          </div>
-          <div class="step-illus"><div class="iso">
-            <div class="iso-cube">
-              <div class="iso-face iso-top" style="background:#ffd9cc;"></div>
-              <div class="iso-face iso-front" style="background:#ff6a4d;">
-                <svg width="34" height="34" viewBox="0 0 34 34" fill="none"><path d="M8 12l9-6 9 6v10l-9 6-9-6V12z" stroke="#fff" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M17 6v22M8 12l9 6 9-6" stroke="#fff" stroke-width="1.6"/></svg>
-              </div>
-              <div class="iso-face iso-side" style="background:#e5503a;"></div>
-            </div>
-          </div></div>
-        </div>
-
-        <div class="step">
-          <div class="step-num">2</div>
-          <div>
-            <h4>Установите Git и подготовьте папку</h4>
-            <p>Установите Git с git-scm.com, откройте терминал в папке с вашим сайтом (файлы, собранные в Expression Web) и инициализируйте репозиторий.</p>
-            <pre class="code-block"><span class="cmt"># в папке проекта</span>
-git init
-git branch -M main</pre>
-          </div>
-          <div class="step-illus"><div class="iso">
-            <div class="iso-cube">
-              <div class="iso-face iso-top" style="background:#dfe1f7;"></div>
-              <div class="iso-face iso-front" style="background:#5b62f4;">
-                <svg width="34" height="34" viewBox="0 0 34 34" fill="none"><rect x="6" y="8" width="22" height="18" rx="2.5" stroke="#fff" stroke-width="2" fill="none"/><path d="M10 14h4M10 18h9" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
-              </div>
-              <div class="iso-face iso-side" style="background:#3f45c8;"></div>
-            </div>
-          </div></div>
-        </div>
-
-        <div class="step">
-          <div class="step-num">3</div>
-          <div>
-            <h4>Добавьте файлы и сделайте коммит</h4>
-            <p>Коммит — это снимок состояния проекта с сообщением о том, что изменилось. Первый коммит обычно включает все файлы сайта целиком.</p>
-            <pre class="code-block">git add .
-git commit -m <span class="str">"Первая версия сайта"</span></pre>
-          </div>
-          <div class="step-illus"><div class="iso">
-            <div class="iso-cube">
-              <div class="iso-face iso-top" style="background:#d6f3f0;"></div>
-              <div class="iso-face iso-front" style="background:#0ea89f;">
-                <svg width="34" height="34" viewBox="0 0 34 34" fill="none"><path d="M9 17l6 6 11-13" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-              </div>
-              <div class="iso-face iso-side" style="background:#0a7b75;"></div>
-            </div>
-          </div></div>
-        </div>
-
-        <div class="step">
-          <div class="step-num">4</div>
-          <div>
-            <h4>Свяжите репозиторий и отправьте код</h4>
-            <p>Скопируйте адрес репозитория со страницы GitHub (кнопка <b>Code</b>) и отправьте локальные файлы на сервер командой push.</p>
-            <pre class="code-block">git remote add origin https://github.com/<span class="attr">username</span>/my-site.git
-git push -u origin main</pre>
-          </div>
-          <div class="step-illus"><div class="iso">
-            <div class="iso-cube">
-              <div class="iso-face iso-top" style="background:#ffd9cc;"></div>
-              <div class="iso-face iso-front" style="background:#ff6a4d;">
-                <svg width="34" height="34" viewBox="0 0 34 34" fill="none"><path d="M17 25V10M17 10l-6 6M17 10l6 6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M9 27h16" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
-              </div>
-              <div class="iso-face iso-side" style="background:#e5503a;"></div>
-            </div>
-          </div></div>
-        </div>
-
-        <div class="step">
-          <div class="step-num">5</div>
-          <div>
-            <h4>Включите GitHub Pages</h4>
-            <p>В репозитории откройте <b>Settings → Pages</b>. В поле «Source» выберите ветку <code>main</code> и папку <code>/root</code>, затем нажмите «Save».</p>
-          </div>
-          <div class="step-illus"><div class="iso">
-            <div class="iso-cube">
-              <div class="iso-face iso-top" style="background:#dfe1f7;"></div>
-              <div class="iso-face iso-front" style="background:#5b62f4;">
-                <svg width="34" height="34" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="4.4" stroke="#fff" stroke-width="2" fill="none"/><path d="M17 6v4M17 24v4M6 17h4M24 17h4M9.5 9.5l3 3M21.5 21.5l3 3M24.5 9.5l-3 3M9.5 24.5l3-3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
-              </div>
-              <div class="iso-face iso-side" style="background:#3f45c8;"></div>
-            </div>
-          </div></div>
-        </div>
-
-        <div class="step">
-          <div class="step-num">6</div>
-          <div>
-            <h4>Откройте готовый сайт</h4>
-            <p>Через минуту-две страница станет доступна по адресу вида <code>https://username.github.io/my-site/</code>. Ссылка появится там же, в разделе Pages.</p>
-          </div>
-          <div class="step-illus"><div class="iso">
-            <div class="iso-cube">
-              <div class="iso-face iso-top" style="background:#d6f3f0;"></div>
-              <div class="iso-face iso-front" style="background:#0ea89f;">
-                <svg width="34" height="34" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="9" stroke="#fff" stroke-width="2" fill="none"/><path d="M8 17h18M17 8c2.4 2.4 3.6 5.8 3.6 9s-1.2 6.6-3.6 9c-2.4-2.4-3.6-5.8-3.6-9s1.2-6.6 3.6-9z" stroke="#fff" stroke-width="1.6" fill="none"/></svg>
-              </div>
-              <div class="iso-face iso-side" style="background:#0a7b75;"></div>
-            </div>
-          </div></div>
-        </div>
-
-      </div>
-
-      <div class="callout" style="margin-top:36px;">
-        <svg class="ic" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="16" fill="#ffe9e2"/><path d="M17 12v6" stroke="#c94b32" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="21.5" r="1.6" fill="#c94b32"/></svg>
-        <p><strong>Если страница не открывается сразу:</strong> проверьте, что главный файл называется ровно <code>index.html</code> и лежит в корне репозитория, а не во вложенной папке — GitHub Pages ищет именно его.</p>
-      </div>
-    </section>
-
-    <footer class="site-footer">
-      <span>Компьютерная геометрия и графика · ПМ 04.1 · Специальность 06130100</span>
-      <span>Материал подготовил С.В. Парфенов</span>
-    </footer>
-
-  </main>
+LABS.push({
+id:'r2l6', sec:2, num:6, rup:'итоговая практика', title:'Итоговая работа: сайт на свободную тему, минимум 5 страниц',
+short:'Индивидуальная тема на выбор, обязательная структура из 5+ связанных страниц и страница-галерея с изображениями',
+videos:[yt('пример многостраничного сайта HTML CSS портфолио')],
+docs:[],
+theory:`
+<p>Итоговая практическая работа раздела — полноценный многостраничный сайт на <b>тему, которую вы выбираете сами</b>. Задача — применить все изученные инструменты Expression Web, HTML и CSS в одном связном проекте.</p>
+<h4>Примеры тем на выбор</h4>
+<div class="chips">
+<span>Мой родной город</span><span>Любимый вид спорта</span><span>Домашние питомцы</span>
+<span>Кулинария / рецепты</span><span>Путешествия</span><span>Любимая книга или автор</span>
+<span>Автомобили</span><span>Музыкальная группа</span><span>Компьютерные игры</span>
+<span>Национальные традиции</span><span>Экология</span><span>История моей семьи</span>
+<span>Будущая профессия</span><span>Кружок или секция</span><span>Известная личность</span>
+<span>Своя тема — по согласованию</span>
+</div>
+<h4>Обязательные требования к сайту</h4>
+<ul>
+<li><b>Минимум 5 HTML-страниц</b>, все связаны общим меню-навигацией.</li>
+<li>Среди страниц обязательна отдельная <b>«Галерея»</b> — минимум 8 изображений по теме, выстроенных сеткой.</li>
+<li>Единый файл <code>style.css</code>, подключённый ко всем страницам — одинаковый шрифт, цвета, оформление меню.</li>
+<li>У каждого изображения заполнен <b>alt-текст</b>.</li>
+<li>Строка <code>viewport</code> — сайт корректно выглядит на телефоне.</li>
+<li>Страница «Контакты» с формой обратной связи.</li>
+</ul>
+<h4>Примерная карта сайта (5 страниц)</h4>
+<div class="sitemap">
+<span class="nd main">Главная</span><span class="ar">↔</span><span class="nd">О теме</span><span class="ar">↔</span><span class="nd">Факты / статьи</span><span class="ar">↔</span><span class="nd">Галерея</span><span class="ar">↔</span><span class="nd">Контакты</span>
+</div>
+<p>Все пять ссылок присутствуют в меню каждой страницы — с любой точки сайта можно перейти в любую другую.</p>
+<h4>Страница-галерея: пример вёрстки</h4>
+<p>Галерея — это сетка карточек-изображений одинакового размера. Самый простой способ сделать сетку — <code>display: grid</code> с автоматическими колонками.</p>
+@@code:gallery@@
+`,
+snip:{gallery:`<div class="gallery">
+  <img src="photo1.jpg" alt="Описание фото 1">
+  <img src="photo2.jpg" alt="Описание фото 2">
+  <img src="photo3.jpg" alt="Описание фото 3">
+  <!-- ещё минимум 5 изображений -->
 </div>
 
-<script>
-  // active nav + scroll progress
-  const links = document.querySelectorAll('.nav-link');
-  const sections = ['hero','html','expression','github'].map(id => document.getElementById(id));
-  const progressBar = document.getElementById('progress');
+<style>
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+.gallery img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+}
+</style>`},
+examples:[
+{t:'Страница «Галерея» в браузере',d:'Сетка картинок автоматически подстраивается под ширину экрана.',
+code:`<div class="gallery">
+  <img src="photo1.jpg" alt="Фото 1">
+  <img src="photo2.jpg" alt="Фото 2">
+  <img src="photo3.jpg" alt="Фото 3">
+  <img src="photo4.jpg" alt="Фото 4">
+</div>`,
+browser:{url:'gallery.html',body:`<nav><a>Главная</a><a>О теме</a><a>Галерея</a><a>Контакты</a></nav><h1>Галерея</h1><div class="gal"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>`}}
+],
+tasks:[
+{t:'Выберите тему сайта (из списка выше или свою) и согласуйте её с преподавателем.'},
+{t:'Составьте карту сайта: список из 5+ страниц и переходов между ними.'},
+{t:'Создайте в Expression Web все страницы с одинаковым меню в шапке.'},
+{t:'Соберите страницу «Галерея» минимум из 8 изображений по теме, выстроенных сеткой.'},
+{t:'Заполните alt-текст для каждого изображения на сайте.'},
+{t:'Оформите единый стиль через общий style.css (цвета, шрифты, меню).'},
+{t:'Добавьте viewport и проверьте отображение сайта на телефоне.'},
+{t:'Опубликуйте готовый сайт (см. раздел «Хостинг и GitHub Pages») и подготовьте ссылку для защиты работы.'}
+]});
 
-  const io = new IntersectionObserver((entries)=>{
-    entries.forEach(entry=>{
-      if(entry.isIntersecting){
-        links.forEach(l=>l.classList.remove('active'));
-        const match = document.querySelector('.nav-link[href="#'+entry.target.id+'"]');
-        if(match) match.classList.add('active');
-      }
-    });
-  }, {rootMargin:'-40% 0px -50% 0px'});
-  sections.forEach(s=> s && io.observe(s));
+/* ===================== РАЗДЕЛ 3 · CMS Joomla ===================== */
 
-  window.addEventListener('scroll', ()=>{
-    const h = document.documentElement;
-    const scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
-    progressBar.style.width = scrolled + '%';
-  });
+LABS.push({
+id:'r3l1', sec:3, num:1, rup:'3.1–3.3', title:'CMS, локальный сервер OpenServer и установка Joomla',
+short:'ЛПЗ №6: что такое CMS, установка и запуск OpenServer, пошаговая установка Joomla на локальный сервер',
+videos:[yt('OpenServer установка и запуск урок'), yt('установка Joomla на OpenServer пошагово')],
+docs:[doc('Официальный сайт Joomla','https://www.joomla.org/download.html')],
+theory:`
+<p>CMS (Content Management System) — готовая система для сайта без написания кода с нуля: содержимое хранится в базе данных, страницы собираются «на лету» по шаблону. CMS работают на сервере с PHP и базой MySQL — для тренировки на своём компьютере ставят локальный сервер OpenServer.</p>
+<h4>Установка и запуск OpenServer</h4>
+<ol class="steps">
+<li><b>1. Скачайте OpenServer</b><span>С официального сайта <code>ospanel.io</code> — базовая версия.</span></li>
+<li><b>2. Распакуйте в простую папку</b><span>Например <code>C:\\OpenServer</code> — без кириллицы и пробелов.</span></li>
+<li><b>3. Запустите OpenServer.exe</b><span>В трее возле часов появится красный флажок — сервер остановлен.</span></li>
+<li><b>4. Запустите сервер</b><span>Левый клик по флажку → <code>Запустить</code>. Флажок станет жёлтым, затем зелёным.</span></li>
+<li><b>5. Проверьте</b><span>Откройте браузер и введите <code>localhost</code> — должна открыться стартовая страница OpenServer.</span></li>
+</ol>
+<h4>Установка Joomla</h4>
+<ol class="steps">
+<li><b>1. Скачайте Joomla</b><span>С <code>joomla.org</code> → раздел Download.</span></li>
+<li><b>2. Создайте папку сайта</b><span>В <code>OpenServer → Настройки → папка domains</code> создайте папку, например <code>mysite</code>.</span></li>
+<li><b>3. Распакуйте Joomla в эту папку</b><span>Файлы архива должны оказаться прямо внутри <code>domains/mysite</code>.</span></li>
+<li><b>4. Создайте базу данных</b><span><code>localhost/phpmyadmin</code> → вкладка <code>Базы данных</code> → имя, например <code>joomla_db</code> → <code>Создать</code>.</span></li>
+<li><b>5. Запустите мастер установки</b><span>В браузере откройте <code>mysite</code> — откроется мастер установки Joomla.</span></li>
+<li><b>6. Пройдите мастер</b><span>Шаг 1 — название сайта, email и пароль администратора. Шаг 2 — MySQLi, сервер <code>localhost</code>, пользователь <code>root</code>, пароль пусто, имя базы — из шага 4. Шаг 3 — завершение, удалите папку installation.</span></li>
+</ol>
+<div class="note"><b>Частая ошибка:</b> сайт не открывается — проверьте, что флажок OpenServer зелёный и что имя папки совпадает с адресом в браузере.</div>
+`,
+examples:[],
+tasks:[
+{t:'Установите и запустите OpenServer, убедитесь, что localhost открывается в браузере.'},
+{t:'Установите Joomla в папку сайта на OpenServer, пройдя мастер установки до конца.', hint:'Если мастер не стартует — проверьте, что файлы Joomla лежат прямо в папке domains/mysite, а не во вложенной папке.'},
+{t:'Войдите в панель администратора по адресу mysite/administrator и убедитесь, что вход выполняется под созданным логином.'}
+]});
 
-  // subtle 3D parallax on hero device
-  const stage = document.getElementById('stage');
-  const device = document.getElementById('device');
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+LABS.push({
+id:'r3l2', sec:3, num:2, rup:'3.4–3.7', title:'Админка Joomla: материалы, категории, меню, шаблоны. ЛПЗ №7–8',
+short:'Создание категорий и материалов, пункты меню, установка шаблона и модулей сайта',
+videos:[yt('Joomla администрирование материалы категории меню урок'), yt('Joomla установка шаблона и модулей')],
+docs:[],
+theory:`
+<h4>Материалы, категории, меню</h4>
+<ol class="steps">
+<li><b>1. Войдите в админку</b><span><code>mysite/administrator</code>, логин и пароль — указанные при установке.</span></li>
+<li><b>2. Создайте категорию</b><span><code>Содержимое → Категории → Создать</code>, название, например «Новости».</span></li>
+<li><b>3. Создайте материал (статью)</b><span><code>Содержимое → Материалы → Создать</code> → заголовок, текст, категория → <code>Сохранить и закрыть</code>.</span></li>
+<li><b>4. Создайте пункт меню</b><span><code>Меню → Главное меню → Создать</code> → тип «Одна статья» → выберите материал.</span></li>
+</ol>
+<h4>Шаблоны и модули</h4>
+<p>Шаблон (Template) задаёт внешний вид всего сайта. Модуль (Module) — небольшой блок на странице: меню, поиск, баннер, список новостей.</p>
+<ul>
+<li><b>Установить шаблон:</b> <code>Расширения → Установить</code> → загрузите .zip с диска → затем <code>Расширения → Шаблоны</code> → сделайте его «По умолчанию» (звёздочка).</li>
+<li><b>Добавить модуль:</b> <code>Содержимое → Сайт модули → Создать</code> → тип, например «Меню» → позиция на странице (header, left, footer) → <code>Сохранить</code>.</li>
+</ul>
+`,
+examples:[
+{t:'Панель администратора Joomla',d:'Так выглядит типичная работа с материалами в админке.',
+code:'',
+appwin:{title:'mysite/administrator', menu:['Сайт','Содержимое','Компоненты','Пользователи','Меню','Система','Справка'], ribbon:[{t:'Материалы',on:true},{t:'Категории'},{t:'Избранное'}], body:'rows'}}
+],
+tasks:[
+{t:'Создайте минимум 2 категории и 5 материалов, распределив их по категориям.'},
+{t:'Соберите главное меню из 4 пунктов, ведущих на разные материалы или категории.'},
+{t:'Установите бесплатный готовый шаблон Joomla и сделайте его активным.'},
+{t:'Добавьте минимум 2 модуля (например, меню и ещё один на выбор) в разные позиции страницы.'}
+]});
 
-  if(stage && device && !reduceMotion){
-    stage.addEventListener('mousemove', (e)=>{
-      const r = stage.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width - 0.5;
-      const py = (e.clientY - r.top) / r.height - 0.5;
-      device.style.transform = `rotateX(${16 - py*14}deg) rotateY(${-20 + px*22}deg)`;
-    });
-    stage.addEventListener('mouseleave', ()=>{
-      device.style.transform = 'rotateX(16deg) rotateY(-20deg)';
-    });
+LABS.push({
+id:'r3l3', sec:3, num:3, rup:'раздел 4 программы', title:'Практика Joomla: пользователи, безопасность, резервная копия',
+short:'Общие настройки сайта, группы пользователей и права доступа, резервное копирование и обновление Joomla',
+videos:[yt('Joomla пользователи и права доступа'), yt('Joomla резервная копия Akeeba Backup')],
+docs:[],
+theory:`
+<p>На учебно-производственной практике те же навыки закрепляются на полноценном учебном сайте — от общих настроек до безопасности.</p>
+<div class="scroll"><table><thead><tr><th>Задача</th><th>Где выполняется</th></tr></thead><tbody>
+<tr><td>Общие настройки сайта</td><td><code>Система → Общие настройки</code>: название сайта, email, часовой пояс</td></tr>
+<tr><td>Слайдер, галерея, форма обратной связи</td><td>Устанавливаются как расширения через <code>Расширения → Менеджер расширений</code></td></tr>
+<tr><td>Пользователи и права доступа</td><td><code>Пользователи → Управление</code>, группы: Super Users, Editor, Author</td></tr>
+<tr><td>Резервная копия</td><td>Компонент Akeeba Backup — полная копия файлов и базы данных</td></tr>
+<tr><td>Обновление Joomla</td><td><code>Компоненты → Обновление Joomla → Проверить наличие обновлений</code></td></tr>
+</tbody></table></div>
+`,
+examples:[],
+tasks:[
+{t:'Настройте общие параметры сайта: название, email администратора, часовой пояс.'},
+{t:'Создайте нового пользователя с правами группы «Author» (автор может создавать, но не публиковать материалы).'},
+{t:'Установите расширение резервного копирования и сделайте первую резервную копию сайта.'},
+{t:'Соберите на Joomla сайт учебной организации: 5+ материалов, 2 категории, меню из 4 пунктов, установленный шаблон, 2 модуля — для обязательной контрольной работы.', level:'контрольная работа'}
+]});
+
+/* ===================== РАЗДЕЛ 4 · WordPress и интернет-магазин ===================== */
+
+LABS.push({
+id:'r4l1', sec:4, num:1, rup:'5.1–5.3', title:'Установка WordPress. Записи, страницы, темы и меню',
+short:'Установка WordPress на OpenServer, разница записей и страниц, рубрики, смена темы оформления, настройка меню',
+videos:[yt('установка WordPress на OpenServer для начинающих'), yt('WordPress темы и меню настройка')],
+docs:[doc('Русская версия WordPress','https://ru.wordpress.org/')],
+theory:`
+<h4>Установка WordPress на OpenServer</h4>
+<ol class="steps">
+<li><b>1. Скачайте WordPress</b><span>С <code>ru.wordpress.org</code>.</span></li>
+<li><b>2. Распакуйте в новую папку сайта</b><span><code>OpenServer/domains/myshop</code>.</span></li>
+<li><b>3. Создайте базу данных</b><span><code>localhost/phpmyadmin</code> → новая база, например <code>wp_db</code>.</span></li>
+<li><b>4. Запустите установку</b><span>Откройте <code>myshop</code> в браузере → язык → данные базы (сервер <code>localhost</code>, пользователь <code>root</code>, пароль пусто, имя базы <code>wp_db</code>).</span></li>
+<li><b>5. Заполните данные сайта</b><span>Название сайта, имя администратора, пароль, email → <code>Установить WordPress</code>.</span></li>
+</ol>
+<h4>Записи, страницы, темы, меню</h4>
+<div class="scroll"><table><thead><tr><th>Понятие</th><th>Для чего</th></tr></thead><tbody>
+<tr><td>Записи (Posts)</td><td>новости и блог — у каждой есть дата и рубрика</td></tr>
+<tr><td>Страницы (Pages)</td><td>постоянное содержимое: Главная, О нас, Контакты</td></tr>
+<tr><td>Рубрики</td><td><code>Записи → Рубрики → Добавить новую</code></td></tr>
+</tbody></table></div>
+<ul>
+<li><b>Сменить тему:</b> <code>Внешний вид → Темы → Добавить новую</code> → выбрать бесплатную тему → <code>Установить</code> → <code>Активировать</code>.</li>
+<li><b>Настроить меню:</b> <code>Внешний вид → Меню</code> → добавьте страницы/рубрики, перетащите в нужном порядке, укажите расположение.</li>
+</ul>
+`,
+examples:[
+{t:'Админ-панель WordPress',d:'Консоль управления записями и внешним видом сайта.',
+code:'',appwin:{title:'myshop/wp-admin', side:['Консоль','Записи','Страницы','Комментарии','Внешний вид','Плагины','Пользователи'], activeSide:'Записи', body:'cards'}}
+],
+tasks:[
+{t:'Установите WordPress на OpenServer и войдите в консоль администратора.'},
+{t:'Создайте 2 рубрики и по 2 записи в каждой.'},
+{t:'Создайте страницы «Главная», «О нас», «Контакты».'},
+{t:'Установите и активируйте бесплатную тему оформления.'},
+{t:'Настройте меню сайта из созданных страниц.'}
+]});
+
+LABS.push({
+id:'r4l2', sec:4, num:2, rup:'5.4–5.6', title:'Плагины, комментарии и сравнение Joomla / WordPress',
+short:'Установка плагинов (форма, галерея, слайдер), настройка комментариев и виджетов, сравнение двух CMS',
+videos:[yt('WordPress плагины для начинающих установка')],
+docs:[],
+theory:`
+<ul>
+<li><b>Установить плагин:</b> <code>Плагины → Добавить новый</code> → введите название в поиске (например «Contact Form 7» для формы, «Envira Gallery» для галереи) → <code>Установить</code> → <code>Активировать</code>.</li>
+<li><b>Настроить комментарии:</b> <code>Настройки → Обсуждение</code> — включить/отключить, нужна ли модерация.</li>
+<li><b>Добавить виджет:</b> <code>Внешний вид → Виджеты</code> — перетащите нужный блок в боковую область сайта.</li>
+</ul>
+<h4>Joomla или WordPress?</h4>
+<div class="scroll"><table><thead><tr><th>Критерий</th><th>Joomla</th><th>WordPress</th></tr></thead><tbody>
+<tr><td>Для чего лучше</td><td>сложные сайты со множеством разделов</td><td>блоги, простые сайты, магазины</td></tr>
+<tr><td>Сложность освоения</td><td>выше</td><td>ниже, самая популярная CMS в мире</td></tr>
+<tr><td>Шаблоны/модули</td><td>Templates / Modules</td><td>Themes / Plugins</td></tr>
+</tbody></table></div>
+`,
+examples:[],
+tasks:[
+{t:'Установите плагин формы обратной связи и разместите форму на странице «Контакты».'},
+{t:'Установите плагин фотогалереи и добавьте галерею минимум из 6 изображений на любую страницу.'},
+{t:'Включите модерацию комментариев к записям блога.'},
+{t:'Заполните сравнительную таблицу Joomla / WordPress по 5 критериям, включая ваши личные впечатления.'}
+]});
+
+LABS.push({
+id:'r4l3', sec:4, num:3, rup:'5.7–5.9', title:'WooCommerce: интернет-магазин на WordPress',
+short:'Установка и настройка плагина WooCommerce, категории и карточки товаров, проверка корзины и оформления заказа',
+videos:[yt('WooCommerce интернет магазин настройка урок')],
+docs:[doc('Документация WooCommerce','https://woocommerce.com/documentation/')],
+theory:`
+<ol class="steps">
+<li><b>1. Установите WooCommerce</b><span><code>Плагины → Добавить новый</code> → «WooCommerce» → <code>Установить</code> → <code>Активировать</code> — запустится мастер настройки магазина.</span></li>
+<li><b>2. Пройдите мастер настройки</b><span>Адрес магазина, валюта (тенге), способы доставки и оплаты.</span></li>
+<li><b>3. Создайте категорию товаров</b><span>Новый пункт меню <code>Товары → Категории</code> → например «Канцтовары».</span></li>
+<li><b>4. Добавьте товар</b><span><code>Товары → Добавить товар</code>: название, описание, цена, фото, категория → <code>Опубликовать</code>.</span></li>
+<li><b>5. Проверьте корзину и заказ</b><span>Откройте сайт, добавьте товар в корзину, пройдите оформление заказа до конца.</span></li>
+</ol>
+`,
+examples:[
+{t:'Карточка товара в магазине',d:'Так выглядит страница товара на витрине WooCommerce.',
+code:'',browser:{url:'myshop/product/tetrad',body:`<nav><a>Каталог</a><a>Корзина</a><a>Контакты</a></nav><h1>Тетрадь 48 листов</h1><div class="gal"><i></i></div><p>Цена: 450 ₸ &nbsp;·&nbsp; В наличии</p>`}}
+],
+tasks:[
+{t:'Установите и настройте WooCommerce (валюта, способ доставки, способ оплаты).'},
+{t:'Создайте минимум 2 категории товаров.'},
+{t:'Добавьте минимум 6 товаров с фото, ценой и описанием.'},
+{t:'Пройдите путь покупателя: добавление в корзину → оформление заказа → проверка письма в админке.'}
+]});
+
+/* ===================== РАЗДЕЛ 5 · Шаблоны сайтов ===================== */
+
+LABS.push({
+id:'r5l1', sec:5, num:1, rup:'раздел 6 программы', title:'Делаем шаблон «под себя»: Joomla, WordPress и сайт-визитка',
+short:'Смена логотипа, цветов и шрифтов шаблона Joomla, настройка темы WordPress через Customizer, сборка сайта-визитки',
+videos:[yt('Joomla изменение шаблона логотип цвета'), yt('WordPress Customizer настройка темы')],
+docs:[],
+theory:`
+<h4>Изменение шаблона Joomla</h4>
+<ol class="steps">
+<li><b>Открыть настройки шаблона</b><span><code>Расширения → Шаблоны → Стили</code> → выберите активный шаблон.</span></li>
+<li><b>Загрузить логотип</b><span>Вкладка <code>Настройки шаблона</code> → поле «Логотип» → загрузите файл.</span></li>
+<li><b>Сменить цвета</b><span>Если шаблон поддерживает пресеты — выберите в выпадающем списке «Цвет», либо отредактируйте в «Расширенных настройках».</span></li>
+</ol>
+<h4>Настройка темы WordPress</h4>
+<ol class="steps">
+<li><b>Открыть Customizer</b><span><code>Внешний вид → Настроить</code> — живой предпросмотр изменений.</span></li>
+<li><b>Идентичность сайта</b><span>Загрузите логотип, задайте название и слоган.</span></li>
+<li><b>Цвета и типографика</b><span>Разделы «Цвета» и «Типографика» (набор зависит от темы) → <code>Опубликовать</code>.</span></li>
+</ol>
+<div class="note"><b>Практическое задание:</b> выберите готовую одностраничную (one-page) тему на Joomla или WordPress и адаптируйте под учебную организацию: логотип, название, 4 смысловых блока (о нас, услуги, контакты, форма связи).</div>
+`,
+examples:[],
+tasks:[
+{t:'Загрузите собственный логотип в активный шаблон Joomla или тему WordPress.'},
+{t:'Измените цветовую схему шаблона/темы так, чтобы она отличалась от настроек «по умолчанию».'},
+{t:'Соберите одностраничный сайт-визитку из 4 смысловых блоков: о нас, услуги, контакты, форма связи.'}
+]});
+
+/* ===================== РАЗДЕЛ 6 · Хостинг и GitHub Pages ===================== */
+
+LABS.push({
+id:'r6l1', sec:6, num:1, rup:'7.1–7.3', title:'Хостинг, домен и перенос сайта с OpenServer',
+short:'Что такое хостинг и домен, перенос базы данных и файлов Joomla/WordPress на реальный сервер, почта на домене',
+videos:[yt('перенос сайта с OpenServer на хостинг')],
+docs:[],
+theory:`
+<h4>Домен и хостинг</h4>
+<div class="scroll"><table><thead><tr><th>Вариант</th><th>Стоимость</th><th>Для чего подходит</th></tr></thead><tbody>
+<tr><td>Платный хостинг (reg.ru, Timeweb, Hostinger)</td><td>от ~1000 ₸/мес</td><td>сайт на Joomla/WordPress с базой данных</td></tr>
+<tr><td>GitHub Pages</td><td>бесплатно</td><td>статичный сайт на HTML/CSS/JS (без PHP и БД)</td></tr>
+</tbody></table></div>
+<h4>Перенос сайта на хостинг</h4>
+<ol class="steps">
+<li><b>1. Экспортируйте базу данных</b><span><code>localhost/phpmyadmin</code> → база сайта → вкладка <code>Экспорт</code> → <code>Вперёд</code> — скачается .sql файл.</span></li>
+<li><b>2. Скопируйте файлы сайта</b><span>Все файлы из <code>OpenServer/domains/мойсайт</code> загрузите на хостинг через файловый менеджер или по FTP (FileZilla).</span></li>
+<li><b>3. Создайте базу данных на хостинге</b><span>В панели хостинга создайте базу MySQL, запомните имя, пользователя и пароль.</span></li>
+<li><b>4. Импортируйте базу</b><span>В phpMyAdmin хостинга выберите базу → <code>Импорт</code> → выберите скачанный .sql файл.</span></li>
+<li><b>5. Исправьте файл настроек</b><span>В <code>configuration.php</code> (Joomla) или <code>wp-config.php</code> (WordPress) впишите новые данные подключения к базе.</span></li>
+</ol>
+<h4>Почта на домене</h4>
+<p>В панели хостинга: раздел <code>Почта → Создать ящик</code> → имя (например <code>info@vashsite.kz</code>) и пароль; данные используются для настройки в Outlook, Gmail или веб-почте хостинга.</p>
+`,
+examples:[],
+tasks:[
+{t:'Экспортируйте базу данных своего сайта из phpMyAdmin.'},
+{t:'Опишите по шагам, какие файлы и куда нужно скопировать при переносе сайта на хостинг.'},
+{t:'Найдите в файле configuration.php (или wp-config.php) строки с данными подключения к базе данных.'}
+]});
+
+LABS.push({
+id:'r6l2', sec:6, num:2, rup:'7.4', title:'Публикация статичного сайта на GitHub Pages',
+short:'Создание репозитория, загрузка файлов, включение GitHub Pages, типичная ошибка с регистром index.html',
+videos:[yt('GitHub Pages публикация сайта пошагово')],
+docs:[doc('Документация GitHub Pages','https://docs.github.com/pages')],
+theory:`
+<ol class="steps">
+<li><b>1. Создайте аккаунт и репозиторий</b><span>На <code>github.com</code> зарегистрируйтесь, нажмите <code>New repository</code>, укажите имя и отметьте «Public».</span></li>
+<li><b>2. Загрузите файлы сайта</b><span>Кнопка <code>Add file → Upload files</code> — перетащите все файлы и папки сайта.</span></li>
+<li><b>3. Проверьте имя главного файла</b><span>Главный файл обязательно должен называться <code>index.html</code> — строчными буквами.</span></li>
+<li><b>4. Включите GitHub Pages</b><span><code>Settings → Pages</code> → в поле «Source» выберите ветку <code>main</code> и папку <code>/root</code> → <code>Save</code>.</span></li>
+<li><b>5. Откройте сайт</b><span>Через 1–2 минуты сайт станет доступен по ссылке вида <code>username.github.io/название-репозитория</code>.</span></li>
+</ol>
+<div class="note"><b>Важно:</b> GitHub Pages чувствителен к регистру имён файлов. Если сайт не открывается после публикации — в первую очередь проверьте, что файл называется именно <code>index.html</code>, а не <code>Index.html</code>.</div>
+`,
+examples:[
+{t:'Репозиторий сайта на GitHub',d:'После включения Pages в настройках появляется рабочая ссылка на сайт.',
+code:'',appwin:{title:'github.com/username/my-site', ribbon:[{t:'Code',on:true},{t:'Issues'},{t:'Pull requests'},{t:'Settings'}], body:'files'}}
+],
+tasks:[
+{t:'Создайте публичный репозиторий на GitHub и загрузите в него файлы своего сайта.'},
+{t:'Проверьте, что главный файл называется строго index.html (строчными буквами).'},
+{t:'Включите GitHub Pages в настройках репозитория и откройте полученную ссылку.'},
+{t:'Если сайт не открылся — найдите и исправьте причину по чек-листу раздела.'}
+]});
+
+/* ===================== РАЗДЕЛ 7 · SEO и продвижение ===================== */
+
+LABS.push({
+id:'r7l1', sec:7, num:1, rup:'8.1–8.2', title:'Ключевые слова, Title, Description и ЧПУ',
+short:'Подбор ключевых слов для сайта, настройка заголовков и описаний страниц, человекопонятные адреса (ЧПУ)',
+videos:[yt('SEO для начинающих основы продвижения сайта')],
+docs:[],
+theory:`
+<p>SEO (Search Engine Optimization) — настройка сайта так, чтобы его лучше понимали и выше показывали поисковые системы Google и Яндекс.</p>
+<ul>
+<li><b>Подобрать ключевые слова:</b> откройте <code>wordstat.yandex.ru</code>, введите тему сайта — сервис покажет похожие запросы с частотой поиска.</li>
+<li><b>Title и Description в Joomla:</b> откройте материал → вкладка «Публикация» → поля «Заголовок meta» и «Ключевые слова meta».</li>
+<li><b>ЧПУ (человекопонятный URL):</b> Joomla — <code>Система → Общие настройки → Сайт → ЧПУ: Да</code>. WordPress — <code>Настройки → Постоянные ссылки → Название записи</code>.</li>
+</ul>
+@@code:meta@@
+`,
+snip:{meta:`<title>Курсы Web-программирования в ВТГК</title>
+<meta name="description" content="Описание страницы для поисковика, до 160 символов">`},
+examples:[],
+tasks:[
+{t:'Подберите 5 ключевых слов для вашего итогового сайта через Яндекс.Вордстат.'},
+{t:'Заполните Title и Description для каждой страницы вашего сайта.'},
+{t:'Включите ЧПУ в настройках своей CMS и проверьте, как изменился адрес страницы.'}
+]});
+
+LABS.push({
+id:'r7l2', sec:7, num:2, rup:'8.3–8.6', title:'Search Console, скорость сайта, соцсети и счётчики',
+short:'Добавление сайта в Google Search Console и Яндекс Вебмастер, проверка скорости, кнопки соцсетей, счётчик посещений',
+videos:[yt('как добавить сайт в Google Search Console инструкция')],
+docs:[doc('Google Search Console','https://search.google.com/search-console'), doc('Яндекс Вебмастер','https://webmaster.yandex.ru')],
+theory:`
+<h4>Добавление сайта в поисковые системы</h4>
+<ol class="steps">
+<li><b>1. Откройте сервис</b><span><code>search.google.com/search-console</code> или <code>webmaster.yandex.ru</code>, войдите через аккаунт.</span></li>
+<li><b>2. Добавьте ресурс</b><span>Введите адрес сайта (с префиксом URL, например <code>https://vashsite.kz</code>).</span></li>
+<li><b>3. Подтвердите права</b><span>Загрузите на сайт выданный HTML-файл либо добавьте мета-тег в &lt;head&gt; главной страницы.</span></li>
+<li><b>4. Отправьте карту сайта</b><span>В разделе «Файлы Sitemap» укажите адрес <code>sitemap.xml</code>.</span></li>
+</ol>
+<h4>Скорость, соцсети, счётчики</h4>
+<ul>
+<li><b>Проверить скорость:</b> сервис <code>PageSpeed Insights</code> — вставьте адрес сайта, получите оценку 0–100 с рекомендациями. Главная причина медленных сайтов — тяжёлые картинки, сжимайте их сервисом tinypng.com.</li>
+<li><b>Кнопки «Поделиться»:</b> плагин соцсетей (WordPress — «AddToAny», Joomla — модуль Social Share).</li>
+<li><b>Счётчик посещаемости:</b> зарегистрируйтесь в Яндекс.Метрике или Google Analytics → скопируйте код счётчика → вставьте перед <code>&lt;/body&gt;</code> (через модуль/плагин «Вставка кода»).</li>
+</ul>
+`,
+examples:[],
+tasks:[
+{t:'Добавьте сайт в Google Search Console или Яндекс Вебмастер и подтвердите права на него.'},
+{t:'Проверьте скорость своего сайта через PageSpeed Insights и запишите 2 рекомендации сервиса.'},
+{t:'Добавьте на сайт кнопки «Поделиться» в соцсетях.'},
+{t:'Подключите счётчик посещаемости (Яндекс.Метрика или Google Analytics).'}
+]});
+
+/* ===================== РАЗДЕЛ 8 · Итоговый проект ===================== */
+
+LABS.push({
+id:'r8l1', sec:8, num:1, rup:'раздел 9 программы', title:'Итоговый проект: сайт организации на CMS и защита практики',
+short:'Планирование и сборка сайта на Joomla/WordPress, чек-лист проверки, дневник практики и защита',
+videos:[],
+docs:[],
+theory:`
+<p>Финальная работа практики: самостоятельно спроектировать, собрать и опубликовать сайт учебной или вымышленной организации — так же, как на итоговой работе раздела 2, но на выбранной CMS (Joomla или WordPress), минимум 5 содержательных разделов и обязательная фотогалерея.</p>
+<h4>Порядок работы</h4>
+<ol class="steps">
+<li><b>1. Техническое задание</b><span>Выберите организацию (учебное заведение, кафе, мастерская и т.п.), определите 5+ разделов будущего сайта и систему — Joomla или WordPress.</span></li>
+<li><b>2. Сборка и наполнение</b><span>Установка CMS на OpenServer → шаблон → категории/материалы (или рубрики/записи) → меню → модули/плагины → фотогалерея → проверка на телефоне.</span></li>
+<li><b>3. Проверка по чек-листу</b><span>См. таблицу ниже.</span></li>
+<li><b>4. Отчёт</b><span>Дневник практики по дням, скриншоты ключевых этапов, ссылка на сайт, краткие выводы.</span></li>
+<li><b>5. Защита</b><span>Показ сайта, краткий рассказ о структуре и инструментах, ответы на вопросы — дифференцированный зачёт.</span></li>
+</ol>
+<h4>Чек-лист перед сдачей</h4>
+<div class="scroll"><table><thead><tr><th>Проверка</th><th>На что смотреть</th></tr></thead><tbody>
+<tr><td>Все ссылки работают</td><td>ни один пункт меню не ведёт на пустую страницу</td></tr>
+<tr><td>Минимум 5 разделов</td><td>сайт не ограничен одной-двумя страницами</td></tr>
+<tr><td>Есть фотогалерея</td><td>минимум 8 изображений по теме организации</td></tr>
+<tr><td>Единый стиль</td><td>шрифты и цвета одинаковы на всех страницах</td></tr>
+<tr><td>Отображение на телефоне</td><td>проверено на смартфоне или в режиме эмуляции (F12)</td></tr>
+<tr><td>Title и описание заполнены</td><td>на каждой странице — уникальный заголовок</td></tr>
+<tr><td>index.html строчными буквами</td><td>критично при публикации на GitHub Pages</td></tr>
+</tbody></table></div>
+`,
+examples:[],
+tasks:[
+{t:'Составьте техническое задание: организация, 5+ разделов сайта, выбранная CMS.'},
+{t:'Соберите сайт: шаблон, материалы/записи, меню, минимум 2 модуля/плагина.'},
+{t:'Создайте раздел «Галерея» минимум из 8 изображений, связанных по смыслу с темой организации.'},
+{t:'Пройдите по чек-листу таблицы выше и исправьте все найденные проблемы.'},
+{t:'Оформите дневник и отчёт по практике со скриншотами и ссылкой на сайт.'},
+{t:'Подготовьтесь к защите: 2–3 минуты рассказа о структуре сайта и использованных инструментах.'}
+]});
+
+/* ===================== ДВИЖОК САЙТА ===================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'vtgk-web-prog-done';
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let done = new Set();
+try { done = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...done])); } catch (e) {} };
+
+const SECS = {
+  1:{name:'Раздел 1', sub:'Интернет и сайты · 14 ч'},
+  2:{name:'Раздел 2', sub:'Expression Web, HTML, CSS · 66 ч'},
+  3:{name:'Раздел 3', sub:'CMS Joomla · 102 ч'},
+  4:{name:'Раздел 4', sub:'WordPress и интернет-магазин · 54 ч'},
+  5:{name:'Раздел 5', sub:'Шаблоны сайтов · 18 ч'},
+  6:{name:'Раздел 6', sub:'Хостинг и GitHub Pages · 24 ч'},
+  7:{name:'Раздел 7', sub:'SEO и продвижение · 36 ч'},
+  8:{name:'Раздел 8', sub:'Итоговый проект · 36 ч'}
+};
+const SORDER = [1,2,3,4,5,6,7,8];
+
+/* ---------- подсветка синтаксиса HTML/CSS/JS ---------- */
+function hlLine(src) {
+  const re = /(<!--[\s\S]*?-->)|(\/\*[\s\S]*?\*\/|\/\/.*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(<\/?[A-Za-z][\w-]*|\/?>)|([A-Za-z-]+)(?=\s*[:=])|(#[0-9a-fA-F]{3,8}\b|-?\b\d+\.?\d*(?:px|em|rem|%|vh|vw|s|ms)?\b)|([\s\S])/g;
+  let out = '', m;
+  while ((m = re.exec(src))) {
+    if (m[1]) out += '<span class="cm">' + esc(m[1]) + '</span>';
+    else if (m[2]) out += '<span class="cm">' + esc(m[2]) + '</span>';
+    else if (m[3]) out += '<span class="s">' + esc(m[3]) + '</span>';
+    else if (m[4]) out += '<span class="k">' + esc(m[4]) + '</span>';
+    else if (m[5]) out += '<span class="dv">' + esc(m[5]) + '</span>';
+    else if (m[6]) out += '<span class="nm">' + esc(m[6]) + '</span>';
+    else out += esc(m[7]);
   }
-</script>
+  return out;
+}
+const hl = src => src.split('\n').map(l => '<span class="l">' + (hlLine(l) || ' ') + '</span>').join('');
+let edN = 0;
+function editor(code, name, bug) {
+  const id = 'ed' + (++edN);
+  let fname = name;
+  if (!fname) fname = /^\s*</.test(code) ? 'index.html' : /[{};]/.test(code) && /:\s*[^;]+;/.test(code) ? 'style.css' : 'script.js';
+  return `<div class="ed"><div class="edbar"><span class="f">${esc(fname)}</span>${bug ? '<span class="bug">⚠ содержит ошибку</span>' : ''}<button class="btn" data-copy="${id}">Копировать</button></div><pre class="code" id="${id}">${hl(code)}</pre></div>`;
+}
 
+/* ---------- мокапы интерфейса ---------- */
+function appwinMock(w) {
+  if (!w) return '';
+  const menu = w.menu ? `<div class="aw-menu">${w.menu.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : '';
+  const ribbon = w.ribbon ? `<div class="aw-ribbon">${w.ribbon.map(x => `<span class="${x.on ? 'on' : ''}">${esc(x.t)}</span>`).join('')}</div>` : '';
+  const sideItems = w.side ? `<div class="aw-side">${w.side.map(x => `<div class="${x === w.activeSide ? 'on' : ''}">${esc(x)}</div>`).join('')}</div>` : '';
+  let bodyHtml = '';
+  if (w.body === 'rows') {
+    bodyHtml = [1,2,3,4].map(i => `<div class="aw-row"><span class="ic">📄</span><span style="flex:1">Материал ${i}</span><span class="aw-chip">Опубликован</span></div>`).join('');
+  } else if (w.body === 'cards') {
+    bodyHtml = `<div class="aw-cards">${['Записи','Страницы','Комментарии','Пользователи'].map((t,i)=>`<div class="aw-card"><b>${[12,5,8,3][i]}</b><span>${t}</span></div>`).join('')}</div>`;
+  } else if (w.body === 'files') {
+    bodyHtml = ['index.html','style.css','script.js','images/'].map(f => `<div class="aw-row"><span class="ic">${f.endsWith('/') ? '📁' : '📄'}</span><span>${f}</span></div>`).join('');
+  } else {
+    bodyHtml = '<div class="skl h w3"></div><div class="skl w1"></div><div class="skl w2"></div><div class="skl w3"></div>';
+  }
+  return `<div class="appwin"><div class="aw-tb"><i></i><i></i><i></i><span>${esc(w.title || '')}</span></div>${menu}${ribbon}<div class="aw-wrap">${sideItems}<div class="aw-body">${bodyHtml}</div></div>${w.status ? `<div class="aw-status">${esc(w.status)}</div>` : ''}</div>`;
+}
+function browserMock(b) {
+  if (!b) return '';
+  return `<div class="browser"><div class="br-tb"><i></i><i></i><i></i><span class="br-url">${esc(b.url || '')}</span></div><div class="br-body">${b.body || ''}</div></div>`;
+}
+
+/* ---------- помощники ---------- */
+const taskId = (l, i) => l.id + '-t' + (i + 1);
+const labDone = l => l.tasks.filter((t, i) => done.has(taskId(l, i))).length;
+const shortNum = l => l.rup && l.num ? l.sec + '.' + l.num : (l.num ? l.sec + '.' + l.num : 'Итог');
+const ytUrl = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+const PLAY = '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg>';
+const BOOK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>';
+
+function renderNav(cur) {
+  const item = l => { const d = labDone(l), n = l.tasks.length;
+    return `<a href="#${l.id}" class="${cur === l.id ? 'on' : ''}"><span class="n">${esc(shortNum(l))}</span><span>${esc(l.title)}</span><span class="c ${d === n ? 'full' : ''}">${d}/${n}</span></a>`; };
+  $('#nav').innerHTML = `<a href="#home" class="${cur === 'home' ? 'on' : ''}"><span class="n">⌂</span><span>Главная</span><span></span></a>` +
+    SORDER.map(c => `<div class="grp"><b>${SECS[c].name}</b>${SECS[c].sub}</div>` + LABS.filter(l => l.sec === c).map(item).join('')).join('');
+}
+
+function renderHome() {
+  const block = c => {
+    const labs = LABS.filter(l => l.sec === c);
+    const all = labs.reduce((s, l) => s + l.tasks.length, 0), got = labs.reduce((s, l) => s + labDone(l), 0);
+    return `<section class="course"><div class="chead"><h2>${SECS[c].name}</h2><span>${SECS[c].sub}</span><span class="pct">${got} / ${all} заданий</span></div>
+      <ol class="route">${labs.map((l, i) => { const d = labDone(l), n = l.tasks.length;
+        return `<li class="${d === n ? 'done' : d ? 'part' : ''}" style="animation-delay:${i * 40}ms"><a href="#${l.id}"><span class="rn">${esc(shortNum(l))}</span><span class="rt">${esc(l.title)}</span><span class="bar"><i style="width:${d / n * 100}%"></i></span></a></li>`; }).join('')}</ol></section>`;
+  };
+  const all = LABS.reduce((s,l)=>s+l.tasks.length,0), got = LABS.reduce((s,l)=>s+labDone(l),0);
+  const any = done.size > 0;
+  $('#main').innerHTML = `<div class="home">
+    <h1>Web-программирование: от HTML до публикации сайта</h1>
+    <p class="lead">Учебный практикум по модулю ПМ 05 «Техническая поддержка процессов создания и сопровождения Web-ресурсов». В каждой теме — теория с конкретными шагами «куда нажимать», примеры с разбором кода и задания с отметкой выполнения.</p>
+    <div class="stats"><div><b>336 ч</b><span>общий объём модуля</span></div><div><b>8</b><span>разделов</span></div><div><b>${all}</b><span>заданий, ${got} выполнено</span></div></div>
+    ${SORDER.map(block).join('')}
+    <div class="how">
+      <div><h3>1. Теория и видео</h3><p>Конкретные шаги и пункты меню программ, видеоуроки открываются на YouTube.</p></div>
+      <div><h3>2. Примеры</h3><p>Код можно скопировать и вставить в свой проект. Мокап показывает, как выглядит результат.</p></div>
+      <div><h3>3. Задания</h3><p>Выполните задание в своей программе и отметьте галочкой — прогресс сохраняется в браузере.</p></div>
+    </div>
+    ${any ? '<div class="reset">Отметки хранятся только на этом компьютере. <button class="btn" id="reset">Сбросить все отметки</button></div>' : ''}
+  </div>`;
+  const r = $('#reset'); if (r) r.onclick = () => { done.clear(); save(); route(); };
+}
+
+function renderLab(l) {
+  const list = LABS.filter(x => x.sec === l.sec), i = list.indexOf(l), prev = list[i - 1], next = list[i + 1];
+  const d = labDone(l), n = l.tasks.length;
+  const theory = l.theory.replace(/@@code:(\w+)@@/g, (m, k) => editor(l.snip[k]));
+  const media = (l.videos || []).map(v => `<a href="${ytUrl(v.q)}" target="_blank" rel="noopener"><span class="ic">${PLAY}</span><span>${esc(v.t)}<small>Видео на YouTube</small></span></a>`).join('') +
+    (l.docs || []).map(v => `<a href="${esc(v.u)}" target="_blank" rel="noopener"><span class="ic doc">${BOOK}</span><span>${esc(v.t)}<small>Документация</small></span></a>`).join('');
+  const exs = (l.examples||[]).map((e, k) => `<div class="ex" id="${l.id}-ex${k + 1}"><h3>Пример ${k + 1}. ${esc(e.t)}</h3><p>${esc(e.d)}</p>
+    ${(e.appwin || e.browser) ? `<div class="duo">${e.code ? `<div>${editor(e.code, null, e.bug)}</div>` : '<div></div>'}<div><div class="lbl">Как это выглядит</div>${appwinMock(e.appwin)}${browserMock(e.browser)}</div></div>` : editor(e.code, null, e.bug)}</div>`).join('');
+  const groups = l.groups || [];
+  const tasks = l.tasks.map((t, k) => {
+    const g = groups.find(x => x.from === k);
+    const id = taskId(l, k), on = done.has(id);
+    return (g ? `<h3 class="tgroup">${esc(g.t)}</h3>` : '') + `<div class="task ${on ? 'done' : ''}" id="${id}"><div class="no">${k + 1}</div><div>
+      <p class="tx">${esc(t.t)}${t.level ? `<span class="lvl">${esc(t.level)}</span>` : ''}</p>
+      ${t.code ? editor(t.code, null, true) : ''}
+      ${t.hint ? `<details class="hint"><summary>Подсказка</summary><div>${esc(t.hint)}</div></details>` : ''}
+      <div class="row"><label class="chk"><input type="checkbox" data-task="${id}" ${on ? 'checked' : ''}>Выполнено</label></div>
+    </div></div>`;
+  }).join('');
+  $('#main').innerHTML = `
+  <div class="labhead"><div class="wrap">
+    <div class="kick"><b>${esc(SECS[l.sec].name)}</b><span>${esc(l.title)}</span><span>РУП, тема ${esc(l.rup)}</span></div>
+    <h1>${esc(l.title)}</h1><p>${esc(l.short)}</p>
+    <div class="prog"><span class="bar"><i style="width:${d / n * 100}%"></i></span><span id="pc">Выполнено ${d} из ${n}</span></div>
+    <nav class="tabs"><a href="#${l.id}-theory">Теория</a>${media ? `<a href="#${l.id}-video">Видео</a>` : ''}${(l.examples||[]).length ? `<a href="#${l.id}-examples">Примеры</a>` : ''}<a href="#${l.id}-tasks">Задания · ${n}</a></nav>
+  </div></div>
+  <div class="wrap">
+    <section class="part prose" id="${l.id}-theory"><h2>Теоретическая часть</h2>${theory}</section>
+    ${media ? `<section class="part" id="${l.id}-video"><h2>Видео и справка</h2><div class="media">${media}</div></section>` : ''}
+    ${(l.examples||[]).length ? `<section class="part" id="${l.id}-examples"><h2>Примеры <small>${l.examples.length}</small></h2>${exs}</section>` : ''}
+    <section class="part" id="${l.id}-tasks"><h2>Задания <small>${n}</small></h2>${tasks}</section>
+    <div class="pager">${prev ? `<a href="#${prev.id}"><small>← Назад</small><b>${esc(shortNum(prev))}. ${esc(prev.title)}</b></a>` : ''}${next ? `<a class="nx" href="#${next.id}"><small>Далее →</small><b>${esc(shortNum(next))}. ${esc(next.title)}</b></a>` : ''}</div>
+  </div>`;
+}
+
+function renderSearch(q) {
+  const ql = q.toLowerCase(), hits = [];
+  const strip = h => h.replace(/@@code:\w+@@/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ');
+  const snip = t => { const p = t.toLowerCase().indexOf(ql); if (p < 0) return null; const a = Math.max(0, p - 60); return (a ? '…' : '') + t.slice(a, p + ql.length + 90) + '…'; };
+  LABS.forEach(l => {
+    const pre = SECS[l.sec].name + ' · ' + shortNum(l);
+    if (l.title.toLowerCase().includes(ql)) hits.push({h: '#' + l.id, t: pre + '. ' + l.title, s: l.short});
+    l.tasks.forEach((t, i) => { const s = snip(t.t + ' ' + (t.hint || '')); if (s) hits.push({h: '#' + taskId(l, i), t: pre + ' · задание ' + (i + 1), s}); });
+    (l.examples||[]).forEach((e, i) => { const s = snip(e.t + '. ' + e.d); if (s) hits.push({h: '#' + l.id + '-ex' + (i + 1), t: pre + ' · пример: ' + e.t, s}); });
+    const s = snip(strip(l.theory)); if (s) hits.push({h: '#' + l.id + '-theory', t: pre + ' · теория', s});
+  });
+  const rx = new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+  $('#main').innerHTML = `<div class="wrap"><section class="part"><h2>Поиск <small>«${esc(q)}» · ${hits.length}</small></h2>
+    ${hits.length ? hits.slice(0, 60).map(r => `<div class="res"><a href="${r.h}">${esc(r.t)}</a><p>${esc(r.s).replace(rx, x => '<mark>' + x + '</mark>')}</p></div>`).join('') : '<p class="empty">Ничего не найдено. Попробуйте «галерея», «Joomla», «GitHub» или «CSS».</p>'}
+  </section></div>`;
+}
+
+function enter() { const m = $('#main'); m.classList.remove('enter'); void m.offsetWidth; m.classList.add('enter'); }
+let curBase = '';
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1)) || 'home';
+  const base = h.split('-')[0];
+  const lab = LABS.find(l => l.id === base);
+  $('#app').classList.remove('open');
+  $('#q').value = '';
+  if (lab) {
+    if (curBase !== base || !document.getElementById(base + '-tasks')) { renderNav(lab.id); renderLab(lab); enter(); }
+    curBase = base;
+    const el = h !== base && document.getElementById(h);
+    if (el) el.scrollIntoView({behavior: RM ? 'auto' : 'smooth'}); else window.scrollTo(0, 0);
+  } else { curBase = 'home'; renderNav('home'); renderHome(); enter(); window.scrollTo(0, 0); }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-copy]');
+  if (!b) return;
+  const pre = document.getElementById(b.dataset.copy);
+  const text = [...pre.querySelectorAll('.l')].map(x => x.textContent).join('\n');
+  const sel = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Выделено — Ctrl+C'; };
+  try { navigator.clipboard.writeText(text).then(() => { b.textContent = 'Скопировано'; setTimeout(() => b.textContent = 'Копировать', 1500); }, sel); } catch (err) { sel(); }
+});
+document.addEventListener('change', e => {
+  const c = e.target.closest('[data-task]');
+  if (!c) return;
+  const id = c.dataset.task;
+  c.checked ? done.add(id) : done.delete(id);
+  save();
+  c.closest('.task').classList.toggle('done', c.checked);
+  const lab = LABS.find(l => l.id === id.split('-')[0]);
+  const d = labDone(lab), n = lab.tasks.length;
+  $('.prog .bar i').style.width = (d / n * 100) + '%';
+  $('#pc').textContent = 'Выполнено ' + d + ' из ' + n;
+  renderNav(lab.id);
+});
+let tmr;
+$('#q').addEventListener('input', e => {
+  clearTimeout(tmr);
+  const q = e.target.value.trim();
+  tmr = setTimeout(() => { if (q.length >= 2) { curBase = ''; renderSearch(q); window.scrollTo(0, 0); } else if (!q) { curBase = ''; route(); } }, 180);
+});
+$('#menu').onclick = () => $('#app').classList.add('open');
+$('#veil').onclick = () => $('#app').classList.remove('open');
+window.addEventListener('hashchange', route);
+route();
+</script>
 </body>
 </html>
